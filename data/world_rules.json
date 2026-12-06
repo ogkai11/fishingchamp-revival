@@ -1,0 +1,376 @@
+{
+  "_about": "Server-side numbers of the offline world service (W2+). Every value here is OUR choice where the client gives no evidence; each one cites its docs/assumptions.md entry. The file is embedded into the build; FishingChamp.exe --rules <file> replaces it at run time.",
+  "version": 1,
+
+  "login": {
+    "_note": "A-W2-03: login always succeeds; the gs_key is any number the GSLoginReq must echo; the LoginReply u32 (stored, no reader found) is 0.",
+    "gs_key": 20070601,
+    "login_reply_u32": 0
+  },
+
+  "servers": {
+    "_note": "A-W2-04: one 'map server' per Map Select slot. ServerList id 10..20 (A4b §6). Host/port only identify the slot in-process: port = base_port + slot. The four u16 per record are shown nowhere we know; 0.",
+    "host": "127.0.0.1",
+    "base_port": 4100,
+    "record_u16": [0, 0, 0, 0]
+  },
+
+  "maps": [
+    {"_note": "A-W2-05 spawn, A-W2-06 min_level (the level text printed on the Map Select tile art).",
+     "index": 0, "server_id": 15, "name": "The Sanctuary", "enabled": true, "min_level": 0, "spawn": [47.93, 82.83]},
+    {"index": 1, "server_id": 12, "name": "Paradise Island", "enabled": true, "min_level": 0, "spawn": [73.91, 107.60]},
+    {"index": 2, "server_id": 11, "name": "Piscis", "enabled": true, "min_level": 0, "spawn": [23.52, 102.69]},
+    {"index": 3, "server_id": 13, "name": "Blue Dragon", "enabled": true, "min_level": 0, "spawn": [102.27, 111.02]},
+    {"index": 4, "server_id": 10, "name": "Pangaea", "enabled": true, "min_level": 0, "spawn": [85.16, 97.99]},
+    {"index": 5, "server_id": 14, "name": "Aquafarm", "enabled": true, "min_level": 50, "spawn": [27.00, 104.00]},
+    {"index": 6, "server_id": 16, "name": "Bamboo Forest", "enabled": true, "min_level": 100, "spawn": [22.64, 43.83]},
+    {"index": 7, "server_id": 17, "name": "The Whirling", "enabled": true, "min_level": 30, "spawn": [34.00, 36.20]},
+    {"index": 8, "server_id": 18, "name": "Dragon Island", "enabled": true, "min_level": 30, "spawn": [61.50, 89.01]},
+    {"index": 9, "server_id": 19, "name": "The Zuma Isles", "enabled": true, "min_level": 30, "spawn": [52.08, 59.36]},
+    {"index": 10, "server_id": 20, "name": "TournamentMap", "enabled": true, "min_level": 0, "spawn": [22.50, 107.00]}
+  ],
+  "enforce_map_min_level": true,
+
+  "channels": {
+    "_note": "A-W2-07: each map server lists one channel: channel_id = map_index * 100 + 1 (R03 §6.9 suggestion), loads (1, 100, 0) shown by the channel UI [I]. ZoneList ids = map index, third field 0.",
+    "per_map": 1,
+    "load": [1, 100, 0],
+    "zone_list_f2": 0
+  },
+
+  "characters": {
+    "_note": "A-W2-08 names, A-W2-09 starting values. Avatar slot = character slot 1..4 (CharCreateReq first byte, R03 §7).",
+    "playable_avatars": [1, 2, 3, 4],
+    "name_min_bytes": 2,
+    "name_max_bytes": 12,
+    "start": {
+      "level": 1, "grade": 1, "exp": 0, "grade_exp": 0,
+      "gold": 1000, "second_currency": 0,
+      "strength": 10, "luck": 10, "focus_power": 100, "focus_rate": 10, "equip_capacity": 100,
+      "hp": 300, "hp_max": 300,
+      "_note_hp": "FIX5 A-FIX5-02: the HP is the line HP of every fight (StrikeFishReply p4, drained 10 per second in the danger zone) and the client regenerates 1 per 0.4 s outside fights. 300 = the largest HP item ('recovers 300 HP', 110012) refills an empty character; a save with a smaller hp_max is raised on load."
+    },
+    "object_id_base": 1000
+  },
+
+  "inventory_sizes": {
+    "_note": "A-W2-10: InvenSizeNotify bytes. bag1/bag2/bag4 -> containers 1, 2, 4; keep_net; aqua_fish -> (max 50); f952c -> (meaning unknown).",
+    "bag1": 24, "bag2": 24, "keep_net": 20, "aqua_fish": 10, "bag4": 24, "f952c": 0
+  },
+
+  "time": {
+    "_note": "A-W2-11: the server clock is the local wall clock (ServerList time_t and GameTimeNotify hour/minute). mode 'fixed' pins it to hour:minute of today (deterministic runs).",
+    "mode": "local",
+    "hour": 12,
+    "minute": 0
+  },
+
+  "fishing": {
+    "_note": "W4 fishing rules; every number is OUR choice (docs/assumptions.md A-W4-xx) except where a note cites code. Pools list FISH.FOB ids; only species with a catalog number and category 0 may appear (no boss 94 unless allow_boss).",
+    "enabled": true,
+    "bite_delay_s": [5.0, 15.0],
+    "_bite_note": "A-FIX7-01 (replaces A-W4-04's 3-10 s from ThrowCorkReply): the wait AFTER the cork has landed (the cast clip's flight, 1.2-6 s by body and cast motion, world/fishing.cpp cast_flight_s). The cast's uniform draw u in this range gives wait = min + (max - min) * clamp(0.5 u + 0.3 (bait does not attract the species) + 0.2 (1 - the species' share of the pool)). A bite not struck within bite_window_s is dropped (the client sends StrikeFishTrade 0 on its own timeout).",
+    "bite_window_s": 20.0,
+    "size": {"_note": "A-W4-05: length_cm = factor * max size (FISHMENU.TXT, '-' -> FISH f510d); factor = min + (1-min) * triangular(0..1).", "min_factor": 0.30},
+    "night": [21.5, 5.25],
+    "max_cast_distance": 60.0,
+    "allow_boss": false,
+    "catch_gold": "none",
+    "_gold_note": "A-W4-03: a catch credits exp (proven); its sell value is stored in the keep-net record and paid on sale (W3). 'value' also pays it at catch time (tests only).",
+    "sell_value_multiplier": 1.0,
+    "consume_bait": true,
+    "first_catch_bonus_exp": 0,
+    "fallback_seat_count": 256,
+    "starter_bait_code": "0A0003",
+    "seat_level_gates": [
+      {"_note": "Map Select slot 0, chair 0x33 needs level > 99 (GAMEIN 0xC5 'Must be level 100.').", "map": 0, "seat": 51, "min_level": 100}
+    ],
+    "fight": {
+      "_note": "A-W4-08 / A-FIX4-01: StrikeFishReply p0..p4 from FISH columns. Landing the largest fish takes turns_per_factor * f5108 / difficulty_ref hits at EVERY level (p0 uses the client's distance at the player's level, x0.15 below 11; the integer fraction goes into the turn bonus p2). 400 = typical keyboard fights of 13-31 s (species mean), max ~46 s; FIX5 (A-FIX5-01): p4 = the character's HP (no floor; characters.start.hp_max 300), unit.fight_sim and docs/server_rules.md 8.",
+      "turns_per_factor": 400.0,
+      "difficulty_ref": 60.0,
+      "turn_chance_base": 4,
+      "turn_chance_per_510a": 2,
+      "bonus_reels": 5.0,
+      "p3_base": 50,
+      "p3_per_510b": 10
+    },
+    "bait_rules": [
+      {"_note": "A-W4-07 from the ITEM.FOB bait descriptions. Sea baits: Lugworm, Bluelugworm, Salted gut, Salt squid.", "baits": ["0A0001", "0A0002", "0A000B", "0A000D"], "fish": [6, 11, 21, 34, 38, 69, 70, 71, 72, 73], "x": 3.0},
+      {"_note": "Earthworm: fish whose FISHMENU prey lists earthworms.", "baits": ["0A0003"], "fish": [15, 16, 22, 26, 64], "x": 1.5},
+      {"_note": "Leech, Mosquito, Boat bug: 'small fishes love it'.", "baits": ["0A0004", "0A000A", "0A000F"], "fish": [1, 3, 8, 14, 17, 23, 26, 27, 30, 36], "x": 2.0},
+      {"_note": "Maggot, Small fish, Frog: 'only big fish / big mouths'.", "baits": ["0A0005", "0A0011", "0A0012"], "fish": [0, 2, 12, 13, 18, 19, 20, 28, 37, 46, 86, 89], "x": 3.0},
+      {"_note": "Buprestid, Dragonfly nymph, Plecopteran: 'fishes who live in clean water'.", "baits": ["0A0007", "0A0008", "0A0009"], "fish": [1, 7, 9, 24, 25, 27, 29], "x": 2.0},
+      {"_note": "Salmon egg.", "baits": ["0A000C"], "fish": [24, 25, 31], "x": 3.0},
+      {"_note": "Sausage: 'fishes who love meat'.", "baits": ["0A000E"], "fish": [0, 4, 5, 7, 10, 12, 16], "x": 2.0},
+      {"_note": "Pupa, cakes and pastes: the carp family.", "baits": ["0A0010", "0A0013", "0A0014", "0A0015", "0A0016", "0A0017", "0A0018", "0A0019", "0A001A"], "fish": [8, 22, 32, 33, 35, 67], "x": 2.0}
+    ],
+    "pools": [
+      {"_note": "A-W4-06. Sanctuary (beginner): QUESTDATA map 0 asks for 36, 5, 22 and (level 30) 46.", "map": 0, "fish": [
+        [36, 100], [5, 100], [22, 100], [3, 100], [15, 100], [26, 100], [1, 100], [17, 100],
+        [8, 40], [14, 40], [30, 40], [27, 40], [23, 40],
+        {"id": 9, "w": 40, "night": 3.0}, {"id": 10, "w": 40, "night": 3.0},
+        [0, 10], [32, 10], {"id": 12, "w": 10, "night": 3.0},
+        {"id": 46, "w": 1, "min_level": 30}]},
+      {"_note": "Paradise Island (coast, estuary): QUESTDATA map 1 asks for 11, 18, 64, 23.", "map": 1, "fish": [
+        [11, 100], [23, 100], [21, 100], [64, 100], [38, 100],
+        [18, 40], [66, 40], [6, 40], [35, 40], {"id": 19, "w": 40, "night": 3.0},
+        [34, 10],
+        {"id": 52, "w": 1, "min_level": 30}, {"id": 53, "w": 1, "min_level": 40}]},
+      {"_note": "Piscis (streams): QUESTDATA map 2 asks for 87, 28, 9, 31.", "map": 2, "fish": [
+        {"id": 9, "w": 100, "night": 2.0}, [24, 100], [29, 100], [7, 100], [4, 100], [16, 100],
+        [28, 40], [37, 40], [25, 40], [31, 40], [65, 40], {"id": 10, "w": 40, "night": 3.0},
+        [87, 10], [88, 10]]},
+      {"_note": "Blue Dragon (river, big fish); King of Blue dragon lives here by name.", "map": 3, "fish": [
+        [2, 100], [32, 100], [35, 100], [22, 100], [18, 100],
+        {"id": 12, "w": 40, "night": 3.0}, {"id": 19, "w": 40, "night": 3.0}, [0, 40], [6, 40],
+        [13, 10], [20, 10], [33, 10], [34, 10],
+        {"id": 58, "w": 1, "min_level": 30}, {"id": 59, "w": 1, "min_level": 40}, [67, 1]]},
+      {"_note": "Pangaea (exotic: Amazon, Nile, Mexico); King of pangaia by name.", "map": 4, "fish": [
+        [90, 100], [88, 100], [87, 100], [4, 100],
+        [89, 40], {"id": 86, "w": 40, "night": 2.0}, [28, 40],
+        [91, 10],
+        {"id": 40, "w": 1, "min_level": 30}, {"id": 41, "w": 1, "min_level": 40}]},
+      {"_note": "Aquafarm (level 50): farmed fish, golden rarities.", "map": 5, "fish": [
+        [32, 100], [35, 100], [22, 100], [31, 100], [25, 100], [18, 100],
+        [0, 40], {"id": 12, "w": 40, "night": 3.0}, [28, 40],
+        [67, 10], [92, 5], [93, 5]]},
+      {"_note": "Bamboo Forest (level 100): the monstrous fish and the high King tiers.", "map": 6, "fish": [
+        [68, 100], [69, 100], [70, 100], [71, 100], [72, 100], [73, 100],
+        [74, 40], [75, 40], [76, 40], [77, 40], [78, 40], [79, 40], [80, 40], [81, 40], [82, 40], [83, 40], [84, 40], [85, 40],
+        [92, 10], [93, 10], [67, 10],
+        [42, 1], [43, 1], [48, 1], [49, 1], [54, 1], [55, 1], [60, 1], [61, 1]]},
+      {"_note": "The Whirling (Paradise2, level 30): sea monsters.", "map": 7, "fish": [
+        [69, 100], [70, 100], [71, 100], [72, 100], [73, 100],
+        [6, 40], [34, 40], [21, 40],
+        {"id": 54, "w": 1, "min_level": 50}, {"id": 55, "w": 1, "min_level": 60}]},
+      {"_note": "Dragon Island (BDriver2, level 30).", "map": 8, "fish": [
+        [74, 100], [75, 100], [76, 100], [77, 100], [78, 100],
+        [13, 40], [20, 40], [33, 40],
+        [67, 10],
+        {"id": 60, "w": 1, "min_level": 50}, {"id": 61, "w": 1, "min_level": 60}]},
+      {"_note": "The Zuma Isles (Pangaia2, level 30).", "map": 9, "fish": [
+        [79, 100], [80, 100], [81, 100], [82, 100], [83, 100], [84, 100],
+        [85, 40], {"id": 86, "w": 40, "night": 2.0}, [89, 40], [91, 40],
+        {"id": 42, "w": 1, "min_level": 50}, {"id": 43, "w": 1, "min_level": 60}]},
+      {"_note": "Tournament map: a mix of mid-size freshwater fish.", "map": 10, "fish": [
+        [5, 100], [18, 100], [22, 100], [25, 100], [31, 100], [32, 100], [35, 100],
+        [0, 40], [28, 40], {"id": 12, "w": 40, "night": 3.0}]}
+    ]
+  },
+
+  "progression": {
+    "_note": "A-W4-09: exp_to_next(L) = trunc(base * L^exponent) (PLAN W4: 100 * L^1.5); the exp per catch is proven (see A-W4-03).",
+    "exp_curve": {"base": 100.0, "exponent": 1.5},
+    "max_level": 200
+  },
+
+  "quests": {
+    "_note": "L2 (docs/quest_rules.md). A-L2-03: QUESTDATA Map, ReqLevel and ReqGrade are checked on StartQuestReq like the client's list. A-L2-02: one quest at a time (the client keeps one current quest, FLQuestData). A-L2-05: units of an item reward by ITEM category (10 = bait). A-L2-04: the grade curve (15 grades: EM_GRADE_001..015.TGA).",
+    "enabled": true,
+    "check_map": true,
+    "check_level": true,
+    "max_active": 1,
+    "reward_item_count": {"default": 1, "10": 20},
+    "grade": {"exp_curve": {"base": 100.0, "exponent": 1.0}, "max_level": 15}
+  },
+
+  "cooking": {
+    "_note": "L3 bait collection and cooking (docs/cooking_rules.md). Item keys are ITEM.FOB codes as 6 hex digits. Timings cite clip lengths / the ported cooking gauge; the rest is OUR choice (A-L3-xx).",
+    "bait": {
+      "_note": "A-L3-03 min_seconds: BC001 + 4 x BC002 = 380 frames / 30 = 12.67 s before the client sends CollectBaitFinishReq. A-L3-04 max_seconds. A-L3-02 spot_margin around the bait spot's box. A-L3-05 result 0 nothing / 1 found / 2 special. A-L3-06 finds: common worms (found) and the three roots only quests also give (special, REWARDATA 11-13; not sold in any shop).",
+      "enabled": true,
+      "min_seconds": 12.0,
+      "max_seconds": 120.0,
+      "spot_margin": 0.5,
+      "result_weights": [25, 60, 15],
+      "found": [
+        {"key": "0a0003", "weight": 40, "count": [3, 8], "_item": "Earthworm"},
+        {"key": "0a0001", "weight": 20, "count": [3, 6], "_item": "Lugworm"},
+        {"key": "0a0002", "weight": 15, "count": [2, 5], "_item": "Bluelugworm"},
+        {"key": "0a0004", "weight": 15, "count": [2, 5], "_item": "Leech"},
+        {"key": "0a0005", "weight": 10, "count": [2, 5], "_item": "Maggot"}
+      ],
+      "special": [
+        {"key": "0a001b", "weight": 45, "count": [1, 2], "_item": "Platycodon"},
+        {"key": "0a001c", "weight": 40, "count": [1, 2], "_item": "Codonopsis"},
+        {"key": "0a001d", "weight": 15, "count": [1, 1], "_item": "Ginseng"}
+      ]
+    },
+    "cook": {
+      "_note": "A-L3-09 min_seconds per kind 0/1/2: the client's gauge (net::CookingGauge) reaches 65 / 95..99 / 100 after 8.42 / 13.28..15.18 / 15.75 s at 60 fps. A-L3-04 max_seconds. A-L3-07 outcome kinds 0 burnt / 1 cooked / 2 very well. A-L3-08 dish = dishes[fish id % 4] (REWARDATA 14-17 Fish Soup S/L/F/R = ITEM 11 00 01..04), dish_count per kind.",
+      "enabled": true,
+      "min_seconds": [8.0, 12.5, 15.0],
+      "max_seconds": 120.0,
+      "outcome_weights": [20, 60, 20],
+      "dishes": ["110001", "110002", "110003", "110004"],
+      "dish_count": [0, 1, 2]
+    }
+  },
+
+  "weather": {
+    "_note": "A-W2-11: WeatherNotify at world entry: kind 1 (client type 7), value 0. The meaning of the value is not traced (G6).",
+    "kind": 1,
+    "value": 0
+  },
+
+  "items": {
+    "_note": "W3. A-W3-01 starter kit (worn: rod slot 8, bait 10, float 11, hook 12; keys are ITEM.FOB codes as 6 hex digits; avatar_byte puts the avatar slot into key byte 1, rods exist per avatar 08 0S 01). A-W3-05 stack_max (units per bag record), buy_qty_max (accepts 1..250). A-W3-08 rod_wear_per_catch.",
+    "starter_kit": [
+      {"key": "080001", "avatar_byte": true, "equip_slot": 8, "count": 1, "_item": "Basic Rod, level 1, 30 ping, durability 50"},
+      {"key": "0a0003", "equip_slot": 10, "count": 20, "_item": "Earthworm, level 1, 5 ping, sold in every avatar shop on map 0"},
+      {"key": "0b0001", "equip_slot": 11, "count": 1, "_item": "Honeybee float, level 1, 10 ping"},
+      {"key": "0c0001", "equip_slot": 12, "count": 1, "_item": "Bronze hook, level 1, 10 ping"}
+    ],
+    "stack_max": 250,
+    "buy_qty_max": 250,
+    "rod_wear_per_catch": 1,
+    "_note_lost": "G4b A-G4B-01: a lost fight wears the rod by rod_wear_per_lost_fight; FightingFinishReply is 0 (stay seated) unless that breaks the rod (durability 0), then 2 (stand up, S7).",
+    "rod_wear_per_lost_fight": 1
+  },
+
+  "cash_shop": {
+    "_note": "L5 (docs/cash_shop_rules.md, A-L5-xx). OFFLINE REPLACEMENT FOR REAL MONEY: 'cash' was a billing balance bought on the publisher's web site. Here it is a free local number per account: start_balance once, charge_amount added for free by every CashChargeInfoReq. Prices, quantities and rental days come from the original <ZONE>CASHSHOP.FOB records (price, quantity, days).",
+    "enabled": true,
+    "start_balance": 50000,
+    "charge_amount": 10000,
+    "max_balance": 2000000000,
+    "hp_item_cooldown_s": 10,
+    "bonus_fraction": 0.2,
+    "rentals_expire": true,
+    "character_unlocks": [
+      {"_note": "A-L5-06: Kinyo = the cash item 140001 'Activates the optional character, Kinyo.' bought on the create screen (FlCCharKinyoFrame sends CashItemBuyGameClientReq {0x140001, 3, name}). Price: 7,700, the number the frame prints as the price (0x1E14; A-LUI-01).", "avatar": 3, "item": "140001", "price": 7700},
+      {"_note": "A-L5-06: Sena has no unlock item in ITEM.FOB; offline extension: the same create-screen purchase with avatar byte 4 and any key.", "avatar": 4, "item": null, "price": 7700}
+    ],
+    "item_use": [
+      {"_note": "A-L5-04. Kinds = the ItemUseReply switch. Stat foods (ITEM use kind 0): the amounts are the client texts GAMEIN 0xE8..0xEB ('increased by 5/10/100/15'); the duration is ours.", "key": "110001", "kind": 1, "amount": 5, "duration_s": 600},
+      {"key": "110002", "kind": 2, "amount": 10, "duration_s": 600},
+      {"key": "110003", "kind": 3, "amount": 100, "duration_s": 600},
+      {"key": "110004", "kind": 4, "amount": 15, "duration_s": 600},
+      {"_note": "HP items (ITEM use kind 4): the amount of each ITEM description '(recovers N HP)'; every N has its client text GAMEIN 0xEC..0xF6.", "key": "110005", "kind": 7, "amount": 10},
+      {"key": "110006", "kind": 7, "amount": 30},
+      {"key": "110007", "kind": 7, "amount": 50},
+      {"key": "110008", "kind": 7, "amount": 60},
+      {"key": "110009", "kind": 7, "amount": 80},
+      {"key": "11000a", "kind": 7, "amount": 100},
+      {"key": "11000b", "kind": 7, "amount": 130},
+      {"key": "11000c", "kind": 7, "amount": 150},
+      {"key": "11000d", "kind": 7, "amount": 200},
+      {"key": "11000e", "kind": 7, "amount": 250},
+      {"key": "11000f", "kind": 7, "amount": 50},
+      {"key": "110010", "kind": 7, "amount": 150},
+      {"key": "110011", "kind": 7, "amount": 200},
+      {"key": "110012", "kind": 7, "amount": 300},
+      {"_note": "Scan (use kind 6): the fight's fish scan, only while fishing.", "key": "110013", "kind": 8},
+      {"_note": "ExpPower / PingPower (use kind 5), Shoestring (use kind 7): until the item's rental expiry, else 'days'.", "key": "110014", "kind": 5, "days": 7},
+      {"key": "110015", "kind": 6, "days": 7},
+      {"key": "110016", "kind": 9, "days": 7}
+    ],
+    "lucky_box_items": ["110019", "11001a"],
+    "lucky_box": [
+      {"_note": "A-L5-07: the prize table is ours (the original drew prizes on its server). Fish/Silver/Gold Bone sell for 100/500/1000 ping.", "key": "11001b", "count": 1, "weight": 30},
+      {"key": "11001c", "count": 1, "weight": 15},
+      {"key": "11001d", "count": 1, "weight": 5},
+      {"key": "110008", "count": 5, "weight": 12},
+      {"key": "11000b", "count": 5, "weight": 8},
+      {"key": "110013", "count": 5, "weight": 8},
+      {"key": "110001", "count": 1, "weight": 3},
+      {"key": "110002", "count": 1, "weight": 3},
+      {"key": "110003", "count": 1, "weight": 3},
+      {"key": "110004", "count": 1, "weight": 3},
+      {"key": "110014", "count": 1, "weight": 3, "days": 7, "rare": true},
+      {"key": "110015", "count": 1, "weight": 3, "days": 7, "rare": true},
+      {"key": "110017", "count": 1, "weight": 1, "rare": true}
+    ]
+  },
+  "aquarium": {
+    "_note": "L1b (docs/aquarium_rules.md, docs/server_rules.md §10). A-L1B-03 starter tank (Basic Tank, not upgradable) and the upgrade chain = AQUASHOP's Seaweed theme levels (ITEM category 14; upgrade price = the next level's ITEM v70). A-L1B-12 a fish longer than the tank's ITEM v54 cannot be exhibited (the original's box 'Fish greater than N Cm can not be put in this aquarium'). A-L1B-04 max_aquariums (AQUASHOP purchases), name_max_bytes (checks 1..10). A-L1B-06 fish: freshness/food per day. A-L1B-07 water pollution per day, dirty water doubles the hunger loss, change price (box 0x67 says 1000). A-L1B-08 feed: the three AquaFeedReq items, the price when ITEM.FOB is missing, food units per item. A-L1B-09 favourites_max.",
+    "starter_tank": "0e0009",
+    "upgrade_chain": ["0e000a", "0e000b", "0e000c", "0e000d", "0e000e", "0e000f", "0e0010", "0e0011", "0e0012", "0e0013", "0e0014"],
+    "max_aquariums": 5,
+    "name_max_bytes": 10,
+    "fish": {"freshness_max": 100.0, "food_start": 0.0, "food_max": 100.0, "food_per_day": 10.0, "hunger_loss_per_day": 10.0},
+    "water": {"per_day": 5.0, "max": 100.0, "dirty": 50.0, "dirty_multiplier": 2.0, "change_price": 1000},
+    "feed": {
+      "items": [
+        {"key": "100001", "fallback_price": 5, "units": 1.0, "_item": "Herbi. 1"},
+        {"key": "100004", "fallback_price": 5, "units": 1.0, "_item": "Carni. 1"},
+        {"key": "100007", "fallback_price": 10, "units": 2.0, "_item": "Complex f.1"}
+      ],
+      "freshness_per_food": 1.0,
+      "amount_max": 999
+    },
+    "favourites_max": 10
+  },
+
+  "bots": {
+    "_note": "L6 NPC fishers (world/bots.*, docs/server_rules.md §13). A-L6-02 count per map index 0..10 (Tournament 10 is L4's), A-L6-03 ids and names, A-L6-05 the chairs nearest the spawn stay free and a walking bot yields its chair to the player, A-L6-06 cork on water, A-L6-07 timings, A-L6-08 strike/fight odds, A-L6-09 FishUpNotify size. walk_speed 3.191 is the client's.",
+    "enabled": true,
+    "count_per_map": [5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 0],
+    "object_id_base": 50000,
+    "names": ["Minnow", "OldSalt", "ReelDeal", "Bobber", "Hooky", "Marlin", "Pike", "Tackle", "Wader", "Gillie",
+              "Finn", "Coral", "Shoal", "Angler", "Spinner", "Drifter"],
+    "avatars": [1, 2, 3, 4],
+    "level_min": 1,
+    "level_max": 15,
+    "bait": "0a0003",
+    "prewarm_s": 90,
+    "arrival_interval_s": 40,
+    "spawn_radius": 3.0,
+    "keep_free_near_spawn": 4,
+    "seat_choice": 6,
+    "walk_speed": 3.191,
+    "think_s": [1.0, 4.0],
+    "aim_s": [2.0, 6.0],
+    "strike_reaction_s": [0.3, 1.5],
+    "strike_success": 0.85,
+    "fight_win": 0.85,
+    "fight_s": [5.0, 25.0],
+    "fight_base_s": 4.0,
+    "fight_s_per_cm": 0.12,
+    "after_catch_s": [5.0, 8.0],
+    "after_lost_s": [3.0, 5.0],
+    "after_miss_s": [1.5, 3.0],
+    "casts_per_seat": [3, 8],
+    "leave_chance": 0.25,
+    "respawn_s": [20.0, 60.0],
+    "cast_distance": [6.0, 14.0],
+    "wander_s": [6.0, 12.0],
+    "fishup_min_factor": 0.95,
+    "equipment": [
+      {"slot": 8, "key": "080001", "avatar_byte": true},
+      {"slot": 10, "key": "0a0003"},
+      {"slot": 11, "key": "0b0001"},
+      {"slot": 12, "key": "0c0001"}
+    ]
+    },
+  "tournament": {
+    "_note": "L4 tournaments (world/tournament.*, docs/tournament_rules.md). Values the client can send come from the create panel: minutes 5/10/15/20/30, max_users 2/3/4/5/10/20, fee 10..100000 ping, level_limit 10..90 or 255 (none), mode 1 biggest fish / 2 most fish / 3 total length (TXTDATA ;TournamentRule). Everything else is OUR choice: A-L4-xx.",
+    "enabled": true,
+    "maps": [10],
+    "room_id_base": 1,
+    "host_room": {
+      "_note": "A-L4-02: the world's bot room on each tournament map, announced on entry; name = TXTDATA ;TournamentName[name_index].",
+      "enabled": true,
+      "name_index": 0,
+      "name": "Let's get fishin'!",
+      "mode": 1,
+      "minutes": 5,
+      "max_users": 5,
+      "fee": 100,
+      "level_limit": 255,
+      "bots": 3
+    },
+    "bots_join_player_room": 2,
+    "bot_join_s": [3.0, 8.0],
+    "bot_ready_s": [2.0, 5.0],
+    "host_start_delay_s": 5.0,
+    "seconds_per_minute": 60.0,
+    "prize_shares": [0.5, 0.3, 0.2],
+    "bot_names": ["Marlin", "Sculpin", "Gudgeon", "Dace", "Ruffe", "Bleak", "Tench", "Zander"],
+    "bot_level_min": 1,
+    "bot_level_max": 15,
+    "bot_grade_min": 1,
+    "bot_grade_max": 4
+  }
+}

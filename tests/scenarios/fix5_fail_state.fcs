@@ -1,0 +1,100 @@
+# FIX5 (A-FIX5-01..03): the fight's fail state with key input injected by the runner (no OS input).
+# Rules: G4a's 12:00 copy (bite after 12 s) with short fights (turns_per_factor 20) and a new
+# character at 100 of 300 HP (test_out/fix5/rules.json). The line HP p4 is the character's HP:
+#  1. No reeling after the strike: the arrow's danger zone drains the line HP and the player's HP
+#     together (10 per second) until the line snaps at 0 -> FightingFinishReq 0, the lost
+#     clip 0x1A and the LOSE effect 0x0D, FightingFinishReply 0 (stay seated); the HP stays 0.
+#  2. Outside the fight the HP regenerates, 1 per 0.4 s on both sides.
+#  3. A careful fight: the arrow key of the fish's side is held (LEFT for side 1, RIGHT for side 0)
+#     -> a catch; the HP is still below the maximum afterwards.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+expect world /client/hp_max == 300
+expect world /char/hp_max == 300
+wait 8
+chair 0
+waitmsg TakeChairReply 600
+waitmsg FishingReadyNotify 60
+move 500 300
+wait 150
+expect world /avatar/anim == 7
+# ---- 1. a fight without reeling
+move 587 300
+wait 2
+click 587 300
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+waitworld 900 /avatar/anim == 12
+waitmsg BiteFishNotify 900
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishTrade 60
+waitmsg StrikeFishReply 120
+waitmsg FightingStartTrade 300
+wait 40
+expect fsm 6
+waitworld 1200 /client/hp < 100
+shot draining
+expect world /avatar/fight/running == true
+waitmsg FightingFinishReq 6000
+waitmsg FightingFinishReply 60
+expect world /client/fishing/finish_status == 0
+expect world /client/fishing/lost == 1
+expect world /avatar/fight/last_effect == "13"
+expect world /client/hp <= 1
+expect world /char/hp <= 1
+expect world /char/fishing/fights_lost == 1
+wait 10
+shot lost
+expect world /avatar/seated == true
+# ---- 2. regeneration outside the fight (300 frames = 5 s: 12 HP at 1 per 0.4 s)
+wait 300
+expect world /client/hp >= 10
+expect world /char/hp >= 10
+waitmsg FishingReadyNotify 600
+wait 600
+expect world /avatar/anim == 7
+# ---- 3. a careful fight: hold the key of the fish's side
+move 587 300
+wait 2
+click 587 300
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+waitworld 900 /avatar/anim == 12
+waitmsg BiteFishNotify 900
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishTrade 60
+waitmsg StrikeFishReply 120
+waitmsg FightingStartTrade 300
+repeat 900
+if /avatar/fight/side == 1
+key DIK_RIGHT up
+key DIK_LEFT down
+end
+if /avatar/fight/side == 0
+key DIK_LEFT up
+key DIK_RIGHT down
+end
+wait 1
+end
+key DIK_LEFT up
+key DIK_RIGHT up
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 1
+expect world /char/fishing/fights_lost == 1
+expect world /client/hp > 0
+expect world /client/hp < 300
+expect world /char/hp < 300
+shot won
+quit

@@ -1,0 +1,128 @@
+# G4b acceptance (joined with G4a): a catch on Pangaea (map 4), seat 0, 12:00, bite delay pinned to
+# 12 s (test_out/g4a/rules_12h.json, A-G4A-08), from the seat through G4a's REAL cast, bite and
+# strike into G4b's fight, finish and result. The debug entry (`front fish core cast/hook`) is the
+# extra test g4b_debug_fight.fcs.
+#   S2: FishingReadyReq; PB000 ready, cast cursor 8 ahead; aim right 87 px (O1 run 5 frames2.log)
+#   left button up -> ThrowCorkReq at the cursor -> ThrowCorkReply: the minimap
+#     closes -> S3 cast clip; at its end: FLCorkWindow's
+#     3D view + FlCCorkWindowFrame (UI 0x2082130) at (0x2E0, 0x70); the float clip PB001 and the
+#     level <= 20 hint
+#   BiteFishNotify -> S4 (line mode 2) -> Space inside the cork's strike window
+#     StrikeFishTrade 1, hides the cork window -> StrikeFishReply -> S5 hook clip,
+#     FightingStartTrade -> S6 (line mode 4: the line ends at the hooked fish, FLFish at the
+#     water line -0.4): tension HUD, FlCFightingContol (11, 20), FIGHTING effect 0x0A;
+#     `shot fight_hud` vs oracle_pangaea_fight.png
+#   mouse scheme 1 (the options stand-in A-G4B-07): circles turn the reel;
+#     distance 0 -> FightingFinishReq 1 -> FightingFinishReply 1 (keep-net + exp) -> S8 lift;
+#     `shot result` vs oracle_pangaea_result.png; a click leaves S8 -> S2 FishingReadyReq.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+expect world /char/exp == 0
+expect world /char/keepnet/count == 0
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+front fish core scheme 1
+move 500 300                  # park the cursor over the water before the ready clip starts
+wait 150
+expect world /avatar/anim == 7
+expect world /avatar/cursor_visible == true
+expect world /avatar/fight/cork_frame == false
+wait 2
+move 587 300                  # aim right by 87 px (frames2.log's cast)
+wait 2
+click 587 300                 # left button up = cast
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+expect fsm 3
+wait 2
+expect world /avatar/fight/minimap_closes > 0
+waitworld 900 /avatar/cork_landed == true
+waitworld 900 /avatar/anim == 12
+wait 30
+expect world /avatar/fight/cork_frame == true
+expect world /avatar/fight/cork_cue == 1
+expect world /avatar/fight/cork_hint == true
+expect world /avatar/cork_view/visible == true
+expect world /avatar/cork_view/drawn == true
+expect world /avatar/cork_view/sprite == true
+expect ui FlCCorkWindowFrame visible
+shot cork_window              # the cork mini window vs oracle_pangaea_cast.png
+# G4c: drag the frame by (-200, +80) (MFrame flags 5: movable):
+# the 3D view follows at the drop (64).
+move 776 120
+wait 1
+button left down
+wait 1
+move 676 160
+wait 1
+move 576 200
+wait 1
+expect world /avatar/fight/cork_dragging == true
+expect world /avatar/cork_view/viewport/0 == 738
+button left up
+wait 2
+expect world /avatar/fight/cork_dragging == false
+expect world /avatar/fight/cork_frame_pos/0 == 536
+expect world /avatar/fight/cork_frame_pos/1 == 192
+expect world /avatar/cork_view/viewport/0 == 538
+expect world /avatar/cork_view/viewport/1 == 202
+expect fsm 3
+shot cork_window_dragged
+waitmsg BiteFishNotify 1500
+expect fsm 4
+waitworld 600 /avatar/anim == 15
+expect world /avatar/line_mode == 2
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap             # the real strike inside the window
+waitmsg StrikeFishTrade 60
+waitmsg StrikeFishReply 60
+expect world /avatar/fight/cork_frame == false
+expect world /avatar/cork_view/visible == false
+waitmsg FightingStartTrade 120
+expect fsm 5
+wait 40
+expect fsm 6
+expect world /avatar/line_mode == 4
+expect world /avatar/fish_pos/1 < -0.39
+expect world /avatar/fight/visible == true
+expect world /avatar/fight/panel == true
+expect world /avatar/fight/fish_state == 1
+expect ui FlCFightingContol visible
+shot fight_hud
+circle 512 400 60 6 120
+shot fight_reeling
+expect world /avatar/swim/active == true   # G4c: FLFish's hooked state swims (g4c_swim.fcs)
+circle 512 400 60 400 6000
+waitmsg FightingFinishReq 6000
+waitmsg FightingFinishReply 60
+waitmsg UpdateExpNotify 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 1
+expect world /char/exp > 0
+expect world /char/gold == 1000
+expect fsm 8
+expect world /avatar/fight/panel == false
+expect world /avatar/fight/fish_state == 2
+wait 90
+shot result
+click 512 600
+waitmsg FishingReadyReq 60
+expect fsm 2
+wait 30
+shot ready_again
+quit

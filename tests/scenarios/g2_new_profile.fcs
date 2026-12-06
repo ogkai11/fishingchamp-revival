@@ -1,0 +1,92 @@
+# G2 acceptance: from an empty profile through the real front screens to state 7.
+#
+#   state 1 GameStartProc: three intro pictures on white INTROPARAN/INTROBETO/INTROFISHINGON,
+#            then the login connect and state 2.
+#   state 2 Map Select (MapSelect.mpd, FlCServerFrame). A tile click connects the game
+#            socket - but only after CheckInReply. The first click below lands in the
+#            frame between "Begin StateServerChoice" and CheckInReply: the radio turns on and
+#            nothing else happens, exactly the state RE\screen_zone_list_full.png shows (The
+#            Sanctuary picked, Bamboo Forest hovered, no wait box). "Ready" has ControlID 0 and
+#            does nothing; the second click on the tile connects.
+#   state 4 no character yet -> the create screen: pick Cory (slot 1), "Create
+#            Character", type the name, OK -> CharCreateReq/Reply/Notify; OK on "Character
+#            created."; EXIT -> character select; slot 1 -> ZoneListReq; channel 1 -> CharSelectReq
+#            -> ZoneJoinReq -> ZoneJoinReply -> state 7 (a placeholder until G3).
+waitstate 1 10
+shot intro_paran              # frame 1: the first picture fading in
+wait 120
+shot intro_paran_full         # alpha 255
+waitstate 2 900
+expect world /client/state == 2
+click 225 314                 # The Sanctuary, before CheckInReply: radio only
+expect ui FLCServerWait hidden
+expect state 2
+move 799 509                  # hover Bamboo Forest
+wait 2
+shot mapselect                # vs RE\screen_zone_list_full.png
+wait 1
+expect world /session/checked_in == true
+click 225 314                 # The Sanctuary again: now it connects
+waitmsg GSLoginReply 60
+waitmsg MyCharListNotify 60
+waitmsg ChannelListReply 60
+waitstate 4 60
+expect world /client/selected_char == 255
+wait 2
+move 1000 760
+wait 2
+shot charcreate_empty         # vs RE\flow_start.png
+expect ui FlCCharacterCreateChoice visible
+expect ui FlCCharCreateFrame hidden
+expect ui FlCCharacterChoice hidden
+# The mouse leaves a button through a move inside it first (a real cursor sends WM_MOUSEMOVE
+# there before leaving; MButton leaves the button in Over after the click).
+click 167 247                 # slot 1: Cory (case 1 -> CharChoice proc)
+move 168 248
+move 1000 760
+wait 2
+shot charcreate_cory          # vs RE\delayed_mychar.png (the original with Cory picked)
+expect world /client/state == 4
+click 411 582                 # Create Character -> the name window (0x2082603)
+move 412 583
+move 1000 760
+expect ui FlCCharCreateFrame visible
+wait 2
+type as
+wait 2
+shot charcreate_name          # vs RE\empty_mychar_create_state.png (the original typed "as")
+key DIK_BACK
+key DIK_BACK
+type Tester
+ui click FlCCharCreateFrame/1 # OK -> name check -> CharCreateReq (avatar 1)
+waitmsg CharCreateReply 60
+waitmsg CharCreateNotify 60
+expect world /chars/0/name == "Tester"
+expect world /chars/0/slot == 1
+expect ui FlCCharCreateFrame hidden
+expect ui FlCErrMsgBoxOne_Common visible
+wait 2
+shot charcreate_done          # "Character created."
+ui click FlCErrMsgBoxOne_Common/2
+expect ui FlCErrMsgBoxOne_Common hidden
+ui click FlCCharacterCreateChoice/54   # EXIT -> character select
+wait 2
+expect ui FlCCharacterChoice visible
+expect ui FlCCharacterCreateChoice hidden
+ui click FlCCharacterChoice/1 # slot 1: Tester (ZoneListReq)
+waitmsg ZoneListReply 60
+expect world /client/selected_char == 0
+move 1000 760
+wait 30
+shot charselect_tester        # for review (no original screenshot of a filled select screen)
+ui click FlCZoneSelectFrame/2 # channel 1 = enter (CharSelectReq)
+waitmsg CharSelectReply 60
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+expect state 7
+expect world /client/name == "Tester"
+expect world /session/in_zone == true
+waitmsg UpdateGoldNotify 60
+wait 2
+shot zone_placeholder
+quit

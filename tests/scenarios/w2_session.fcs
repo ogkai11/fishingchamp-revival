@@ -1,0 +1,40 @@
+# W2 acceptance: states 1 -> 2 -> 4 -> 7 purely through the real message flow, with the
+# headless front end standing in for the screens (no debug `state` command).
+#   state 1: GameStartProc plays its intro timer (~6.1 s), connects the login socket and asks
+#            for state 2; LoginConnected -> LoginReq -> LoginReply,
+#            ServerList -> CheckInReq -> CheckInReply.
+#   state 2: Map Select click on slot 0, The Sanctuary -> GameConnected ->
+#            GSLoginReq -> GSLoginReply, MyCharList, ChannelList (-> state 4); ZoneList only on request (A-W2-18).
+#   state 4: CharCreate (avatar 1, "Tester") -> CharCreateReply/Notify; CharSelect ->
+#            CharSelectReply -> ZoneJoinReq (sent by the handler) -> ZoneJoinReply (-> state 7)
+#            and the world-entry pushes.
+waitstate 1 10
+expect state 1
+waitmsg CheckInReply 900
+waitstate 2 60
+expect state 2
+expect world /session/checked_in == true
+expect world /client/state == 2
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+expect state 4
+expect world /client/selected_char == 255
+expect world /client/map_index == 0
+front create 1 Tester
+waitmsg CharCreateNotify 60
+expect world /chars/0/name == "Tester"
+front select Tester
+waitmsg CharSelectReply 60
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+expect state 7
+waitmsg UpdateGoldNotify 60
+expect world /client/hp > 0
+expect world /client/gold == 1000
+expect world /client/object_id == 1001
+expect world /session/in_zone == true
+expect world /char/name == "Tester"
+expect world /profile/saves >= 2
+shot w2_in_zone
+quit

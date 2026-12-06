@@ -1,0 +1,25 @@
+# W3: the real app (FishingChamp.exe with the original tables) creates a character that wears
+# the starter kit (A-W3-01): Basic Rod of its avatar (durability 50) in equipment slot 8,
+# 20 Earthworms (10), Honeybee float (11), Bronze hook (12); empty keep-net; 1000 ping.
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+expect world /char/inventory/0/container == 5
+expect world /char/inventory/0/slot == 8
+expect world /char/inventory/0/key == 524545
+expect world /char/inventory/0/durability == 50
+expect world /char/inventory/1/slot == 10
+expect world /char/inventory/1/count == 20
+expect world /char/inventory/2/key == 720897
+expect world /char/inventory/3/key == 786433
+expect world /char/keepnet/count == 0
+expect world /client/gold == 1000
+quit

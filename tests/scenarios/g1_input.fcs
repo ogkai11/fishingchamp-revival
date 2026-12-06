@@ -1,0 +1,31 @@
+# G1: every input command end to end through LeInputDI8-style polling.
+# Alt+F4 posts the exit prompt of the current state: 0x2089901 in
+# states 1-4, 0x2089903 in state 5, 0x2089902 in state 7. Run with --no-ui (the G1 skeleton
+# without FL2DUI): the app logs "UI message ..." and every prompt is type 2. With the UI the
+# first prompt stays up and the next F4 hides it (tests/scenarios/u1_exit_prompt.fcs).
+# PrintScreen in state 2 saves ScreenShot000.png.
+waitstate 1 10
+key DIK_LMENU down
+wait 1                 # Alt must be in the polled keyboard state before F4 arrives
+key DIK_F4             # tap: down this frame, up the next
+key DIK_LMENU up
+state 2
+waitstate 2 10
+key DIK_SYSRQ          # PrintScreen: fires on release (keyboard Pressed)
+wait 1
+move 512 384
+click 600 400
+click 600 400 right
+circle 512 384 60 2 40
+flick 0 -200 6
+type Tester
+state 5
+waitstate 5 10
+key DIK_LALT down
+wait 1
+key DIK_F4
+state 7
+waitstate 7 10
+key DIK_F4
+key DIK_LALT up
+quit

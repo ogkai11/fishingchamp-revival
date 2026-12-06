@@ -1,0 +1,51 @@
+# L9 acceptance, run 2: the SAME profile as l9_options.fcs (its options.json), no --reel. The
+# choices persisted: options.json is read at start-up (bUsePoll 1
+# circles, the volumes -> the sound manager), and the OPTION page shows them again.
+waitstate 1 10
+expect world /options/bUsePoll == 1
+expect world /options/reel_scheme == 1
+expect world /options/MapOption == 1
+expect world /options/StreamVolum == -2500
+expect world /options/EffectVolum == -10000
+expect world /options/live/stream_volume == -2500
+expect world /options/live/effect_volume == -10000
+waitstate 2 900
+waitmsg CheckInReply 900
+wait 1
+click 225 314                  # The Sanctuary -> character select (Angler exists)
+waitstate 4 120
+waitmsg ZoneListReply 60
+expect world /chars/0/name == "Angler"
+wait 10
+ui click FlCZoneSelectFrame/2  # channel 1 = enter
+waitmsg ZoneJoinReply 60
+waitstate 7 120
+waitmsg UpdateGoldNotify 60
+wait 10
+# ---- MENU -> OPTION: the saved values are on the page
+ui click FlCMainPannelBottom/23
+wait 2
+ui click FlCGameSystemMenu/14
+wait 2
+expect ui FlCSoundOption visible
+expect world /options/page/slider0 == 4     # -2500 cB
+expect world /options/page/slider1 == 0     # -10000 cB
+expect world /options/page/effect_on == false
+ui click FlCSoundOption/50          # Controls
+wait 2
+expect world /options/page/mouse_checked == true
+expect world /options/page/keys_checked == false
+move 1000 20
+wait 2
+shot l9p_01_controls_saved
+wait 1
+ui click FlCSoundOption/49          # Video
+wait 2
+expect world /options/page/high_checked == true
+# Cancel keeps everything
+ui click FlCSoundOption/8
+wait 2
+expect ui FlCSoundOption hidden
+expect world /options/reel_scheme == 1
+expect world /options/bUsePoll == 1
+quit

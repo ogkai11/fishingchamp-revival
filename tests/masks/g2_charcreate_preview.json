@@ -1,0 +1,7 @@
+{
+  "comment": "G2 character creation with a character picked vs RE/delayed_mychar.png and RE/empty_mychar_create_state.png: the NVIDIA overlay (as g2_charcreate.json) and the rotating, animated 3D preview avatar. Its turn angle and animation frame at capture time are unknown (it turns by itself, 0x40C020 sets rotation mode 2), so the avatar's box is masked for the second RMSE figure; the unmasked figure is reported too.",
+  "rects": [
+    {"x": 830, "y": 30, "w": 194, "h": 100, "why": "NVIDIA overlay toast + shadow (top right)"},
+    {"x": 640, "y": 280, "w": 150, "h": 310, "why": "the rotating preview avatar (pose and angle depend on capture time)"}
+  ]
+}

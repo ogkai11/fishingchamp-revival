@@ -1,0 +1,17 @@
+# U1: the Alt+F4 exit prompt with a real UI. FLApp broadcasts 0x2089901
+# type 2 at (0x2d, 0x1d5) while no box is up; the common manager
+# shows FlCMapSystemMenu there and sets the flag, so a second Alt+F4
+# broadcasts type 1 and hides it.
+waitstate 1 10
+expect ui FlCMapSystemMenu hidden
+key DIK_LMENU down
+wait 1
+key DIK_F4
+expect ui FlCMapSystemMenu visible
+wait 1
+shot exit_prompt
+wait 1                 # the shot is taken at the end of this frame
+key DIK_F4
+expect ui FlCMapSystemMenu hidden
+key DIK_LMENU up
+quit

@@ -1,0 +1,145 @@
+# LUI: bait collection and cooking round-tripping through the world (L3's rules), on The Sanctuary
+# with tests/scenarios/lui_rules.py's lui_cook.json (clock 12:00, spawn (28, 12) beside the bait
+# spot):
+#   pick the bait spot (hover, click) -> walk in -> S0's branch
+#   sends CollectBaitStartReq -> the avatar's S10 clips (BC001, BC002 x4) and the gauge
+#   FLCBaitCollectionFrame -> CollectBaitFinishReq -> the result clip; nothing found the first time
+#   (seed 1), a walk away and back, found the second time -> the temporary inventory pop-up
+#   (FLCTemporaryInven_Frame); a third click is refused (GAMEIN 0x1C, reward pending); Transfer ->
+#   ItemMoveReq (bag 2);
+#   a fish (W4's headless `front fish` on seat 13 next to the cooker at (80.42, 63.07)), stand up,
+#   turn the camera, pick the cooking tile -> walk into the cooking area -> the keep-net panel;
+#   a right press on the fish -> "Start cooking?" (0xC7) -> OK -> StartCookingReq -> the cooking
+#   state S11 (CM001/CM002) and FLCCookingFrame's gauge -> FinishCookingReq -> the dish in the
+#   pop-up -> Transfer (bag 4).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Cook
+waitmsg CharCreateNotify 60
+front select Cook
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+wait 30
+shot zone
+wait 1
+# ---- bait collection 1 (seed 1: nothing found)
+pick bait
+wait 2
+expect world /avatar/lui/last_pick == "bait spot"
+expect world /avatar/cursor == 2
+waitmsg CollectBaitStartReq 400
+waitmsg CollectBaitStartNotify 60
+wait 2
+expect fsm 10
+wait 240
+expect ui FLCBaitCollectionFrame visible
+expect world /lui/bait/total == 4
+shot collecting
+waitmsg CollectBaitFinishReq 900
+waitmsg CollectBaitFinishNotify 60
+expect world /lui/bait/result == 0
+wait 240
+# ---- away and back: collection 2 (found: Maggot x3 into the temporary inventory)
+click 300 300
+waitmsg MoveReq 30
+wait 90
+pick bait
+waitmsg CollectBaitStartReq 400
+waitmsg CollectBaitFinishNotify 1200
+waitmsg CollectBaitFinishReply 60
+wait 90
+expect world /lui/cook/temp == true
+expect ui FLCTemporaryInven_Frame visible
+shot temp_popup
+wait 1
+# ---- a third collection is refused while the reward waits (GAMEIN 0x1C)
+wait 150
+click 300 300
+waitmsg MoveReq 30
+wait 90
+pick bait
+wait 60
+expect world /avatar/lui/collect_sent == 2
+# ---- Transfer (command 2): ItemMoveReq(bag 2, first free slot, 8, record slot)
+ui click FLCTemporaryInven_Frame/2
+waitmsg ItemMoveReply 60
+wait 3
+expect world /lui/cook/takes == 1
+expect world /lui/cook/temp == false
+expect world /lui/bags/2/keys/0 == "0a0005"
+expect ui FLCTemporaryInven_Frame hidden
+# ---- a fish for the keep-net (seat 13, next to the cooker at (80.42, 63.07))
+front fish sit 13
+waitmsg TakeChairReply 60
+wait 30
+front fish ready
+waitmsg FishingReadyNotify 60
+front fish cast 81.0 76.0 2.4
+waitmsg ThrowCorkReply 60
+waitmsg BiteFishNotify 1500
+front fish strike 1
+waitmsg StrikeFishReply 60
+front fish finish 1 100
+waitmsg FightingFinishReply 60
+expect world /char/keepnet/count == 1
+wait 30
+front fish rise
+waitmsg RiseChairNotify 60
+wait 5
+expect fsm 0
+# the risen avatar looks at the water (+Z): turn the camera half round (719 px x 0.00437 rad)
+move 300 300
+button right down
+flick 719 0 20
+button right up
+wait 10
+# ---- the cooking tile next to the cooker: walk into the cooking area -> the keep-net panel
+pick cook 4
+wait 2
+expect world /avatar/cursor == 4
+waitmsg MoveReq 30
+wait 180
+expect fsm 0
+expect world /avatar/lui/keep_net_opens == 1
+expect ui FlCInvenFishNetPannel visible
+shot keep_net
+wait 1
+# ---- a right press on the fish: "Start cooking?" -> OK
+ui click FlCInvenFishNetPannel/8 right
+wait 3
+expect ui FlCErrMsgBoxTwo_Common visible
+shot start_cooking
+wait 1
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg StartCookingReq 30
+waitmsg StartCookingReply 60
+wait 2
+expect world /char/keepnet/count == 0
+expect fsm 11
+expect ui FLCCookingFrame visible
+expect world /lui/cook/frames == 1
+wait 300
+shot cooking
+waitmsg FinishCookingReq 1200
+waitmsg FinishCookingNotify 60
+wait 120
+expect world /lui/cook/finish_sent == 1
+expect ui FLCCookingFrame hidden
+shot cooked
+wait 300
+expect fsm 0
+# ---- the dish (kind 2: Fish Taco x2) into bag 4 (food's home bag, A-L3-10)
+expect world /lui/cook/temp == true
+expect ui FLCTemporaryInven_Frame visible
+ui click FLCTemporaryInven_Frame/2
+waitmsg ItemMoveReply 60
+wait 3
+expect world /lui/bags/4/keys/0 == "110002"
+expect world /lui/bags/4/counts/0 == 2
+shot dish_taken
+wait 1
+quit

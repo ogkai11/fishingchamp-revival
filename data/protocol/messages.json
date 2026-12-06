@@ -1,0 +1,8640 @@
+{
+ "frame": "u16 opcode LE, u16 body_len LE, body (proven: receive loop)",
+ "stream": {
+  "note": "slot offsets of the stream object passed to Deserialize /Serialize; widths proven",
+  "read": {
+   "0x04": "u16-length-prefixed bytes",
+   "0x08": "u8-length-prefixed bytes",
+   "0x0C": "8B",
+   "0x10": "8B",
+   "0x14": "4B int32",
+   "0x18": "8B",
+   "0x1C": "4B float32",
+   "0x20": "4B uint32",
+   "0x24": "2B int16",
+   "0x28": "2B uint16",
+   "0x2C": "1B uint8",
+   "0x30": "1B int8"
+  },
+  "write": {
+   "0x34": "string, u16 len (limit 0x2000)",
+   "0x38": "string, u8 len (limit 0x100)",
+   "0x3C": "8B",
+   "0x40": "8B",
+   "0x44": "4B int32",
+   "0x48": "8B",
+   "0x4C": "4B float32",
+   "0x50": "4B uint32",
+   "0x54": "2B int16",
+   "0x58": "2B uint16",
+   "0x5C": "1B uint8",
+   "0x60": "1B int8"
+  },
+  "type_guess": "slot->type pairing (int32/float32/uint32/...) is inferred from usage (floats confirmed for 0x1C/0x4C: ThrowCork, Move*). Widths are proven."
+ },
+ "messages": [
+  {
+   "opcode": 0,
+   "opcode_hex": "0x0000",
+   "name": "Ping",
+   "upper_name": "PING",
+   "direction": "both",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDA78",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": "0x4973E0"
+   },
+   "field_names": [
+    "counter"
+   ],
+   "client_effect": "Handler echoes the packet back through (keep-alive). Server may send Ping; client answers with Ping on the game connection.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 1,
+   "opcode_hex": "0x0001",
+   "name": "LogoutReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC59C",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   },
+   "field_names": [],
+   "client_effect": "Sent (logout). Offline: just exit.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 3,
+   "opcode_hex": "0x0003",
+   "name": "LoginConnectedNotify",
+   "upper_name": "LOGIN_CONNECTED_NOTIFY",
+   "direction": "S->C",
+   "fields": [],
+   "vtable": "0x5BDAD4",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": "0x497380"
+   },
+   "field_names": [],
+   "client_effect": "Handler: hides two UI pieces, calls SendLoginReq (LoginReq built from globals, u32s), clears. First packet the server sends on the login socket.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 4,
+   "opcode_hex": "0x0004",
+   "name": "LoginReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x1c"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x20"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x2c"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x30"
+    }
+   ],
+   "vtable": "0x5BC564",
+   "addr": {
+    "deserialize": "0x4683C0",
+    "serialize": "0x468410",
+    "handler": null
+   },
+   "field_names": [
+    "account_id",
+    "password",
+    "u32_a",
+    "str_c",
+    "u32_b",
+    "u32_c"
+   ],
+   "client_effect": "Built, sent on the LOGIN connection. All values come from the login form / launcher globals; offline rewrite can ignore them.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 5,
+   "opcode_hex": "0x0005",
+   "name": "LoginReply",
+   "upper_name": "LOGIN_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDA50",
+   "addr": {
+    "deserialize": "0x4937E0",
+    "serialize": "0x493810",
+    "handler": "0x4973F0"
+   },
+   "field_names": [
+    "status",
+    "gs_key",
+    "unknown_u32"
+   ],
+   "client_effect": "Handler. status 1: stores gs_key (later sent in GSLoginReq) and msg, logs \"Receive GS Key\". 2,3: nothing. 4: dialog GAMEIN msg 0x3B \"Duplicate account has logged in\" + back to login UI. 5: msg 0x01 \"This ID is suspended\". 6: msg 0x6A \"Your IP has been blocked\". 0 or other: msg 0x3A \"You have been disconnected\".",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 6,
+   "opcode_hex": "0x0006",
+   "name": "CheckInReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BC580",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   },
+   "field_names": [
+    "ignored_garbage"
+   ],
+   "client_effect": "CheckInReq allocates 8 bytes and never writes the u32; the value is uninitialized stack. Sent on the LOGIN connection after ServerListNotify is processed.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 7,
+   "opcode_hex": "0x0007",
+   "name": "CheckInReply",
+   "upper_name": "CHECKIN_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD9D8",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x497700"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler: status 1 -> state 2 (server/map-server choice screen, StateServerChoice), status 0 -> log error line 0x224.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 8,
+   "opcode_hex": "0x0008",
+   "name": "ServerListNotify",
+   "upper_name": "SERVER_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "list": true,
+     "loop": [
+      4799296,
+      4799639
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      }
+     ]
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDA00",
+   "addr": {
+    "deserialize": "0x493A80",
+    "serialize": "0x493CD0",
+    "handler": "0x497540"
+   },
+   "field_names": [
+    "record_count",
+    "servers[id,name,host,port,u16 a,u16 b,u16 c,u16 d]",
+    "trailing_u32"
+   ],
+   "client_effect": "Handler: clears (0x510 dwords = 11 entries x 0x48 bytes x ...), maps server id 10..20 to a slot (id10->4, 11->2, 12->1, 13->3, 14->5, 15->0, 16->6, 17->7, 18->8, 19->9, 20->10; other ids -> id%10 with log \"No server\"), stores id, port (u32 @ -> entry+4), name, host (string @), the four u16 into. Then sends CheckInReq. The 11 slots are the 11 map servers shown on the server-choice screen; the click handler connects the GAME socket to host:port of the chosen slot (mode 0).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 9,
+   "opcode_hex": "0x0009",
+   "name": "GameConnectedNotify",
+   "upper_name": "GAME_CONNECTED_NOTIFY",
+   "direction": "S->C",
+   "fields": [],
+   "vtable": "0x5BDAA0",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": "0x4973B0"
+   },
+   "field_names": [],
+   "client_effect": "Handler: first packet on the GAME socket. Client replies GSLoginReq(string).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 10,
+   "opcode_hex": "0x000A",
+   "name": "GSLoginReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x10"
+    }
+   ],
+   "vtable": "0x5BC644",
+   "addr": {
+    "deserialize": "0x469810",
+    "serialize": "0x469840",
+    "handler": null
+   },
+   "field_names": [
+    "login_name",
+    "gs_key"
+   ],
+   "client_effect": "Sent on the GAME connection immediately after GameConnectedNotify. gs_key = the u32 delivered in LoginReply.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 11,
+   "opcode_hex": "0x000B",
+   "name": "GSLoginReply",
+   "upper_name": "GSLOGIN_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD9B0",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": "0x497770"
+   },
+   "field_names": [
+    "ok_flag"
+   ],
+   "client_effect": "Handler: only logs \"GSLogin Reply FAILED\" if value == 0; otherwise no state change. Server should send nonzero.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 12,
+   "opcode_hex": "0x000C",
+   "name": "CheckOutReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC5B8",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   },
+   "field_names": [],
+   "client_effect": "CheckOutReq; reply CheckOutReply status 1 -> sleeps 1.5 s, hides UI, reconnects LOGIN socket to 127.0.0.1:4000 (mode 1).",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 13,
+   "opcode_hex": "0x000D",
+   "name": "CheckOutReply",
+   "upper_name": "CHECKOUT_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD910",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x497C10"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler (see CheckOutReq).",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 15,
+   "opcode_hex": "0x000F",
+   "name": "TutorialNotify",
+   "upper_name": "TUTORIAL_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDAF0",
+   "addr": {
+    "deserialize": "0x46E740",
+    "serialize": "0x480660",
+    "handler": "0x499BA0"
+   },
+   "field_names": [
+    "tutorial_step"
+   ],
+   "client_effect": "Handler sets tutorial globals; TutorialCompleteReq (op 16) sends the same i16 back.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 16,
+   "opcode_hex": "0x0010",
+   "name": "TutorialCompleteReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCA6C",
+   "addr": {
+    "deserialize": "0x46E740",
+    "serialize": "0x480660",
+    "handler": null
+   },
+   "field_names": [
+    "tutorial_step"
+   ],
+   "client_effect": "TutorialCompleteReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 51,
+   "opcode_hex": "0x0033",
+   "name": "MyCharListNotify",
+   "upper_name": "MYCHAR_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4730404,
+      4730674
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD3D0",
+   "addr": {
+    "deserialize": "0x482D50",
+    "serialize": "0x482F50",
+    "handler": "0x498E20"
+   },
+   "field_names": [
+    "selected_slot_1based",
+    "focus_i32",
+    "record_count",
+    "chars[char_id,slot,name,level_a,exp_progress_f32,exp_c,level_d,gold_e,f,g]"
+   ],
+   "client_effect": "Handler: zeroes (0x2042 dwords), sets the character-select UI, stores each record into the 4-slot array (stride 0x1580): +0 id, +4 slot, +5 name, f32 (rec b), u8 (rec a = LEVEL), u8 (rec d = second level/grade), (rec c = second exp), (rec e = GOLD/ping), (rec f,g). selected slot 1..4, 0 or >4 -> 0xFF (client then shows char-create). Field meaning of a..g inferred from getters (player-info object is a copy of this slot struct).",
+   "core": "required",
+   "evidence": "proven layout / inferred names"
+  },
+  {
+   "opcode": 52,
+   "opcode_hex": "0x0034",
+   "name": "CharListNotify",
+   "upper_name": "CHAR_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x18"
+    },
+    {
+     "list": true,
+     "loop": [
+      4729115,
+      4729395
+     ],
+     "record": [
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD3A8",
+   "addr": {
+    "deserialize": "0x482850",
+    "serialize": "0x482A50",
+    "handler": "0x498D80"
+   },
+   "field_names": [
+    "count",
+    "entries[u8,str,u8,str]"
+   ],
+   "client_effect": "Handler stores into (stride 0x122). Appears to be the account character-name list for the whisper/relogin UI; not needed for the core loop.",
+   "core": "optional",
+   "evidence": "inferred"
+  },
+  {
+   "opcode": 53,
+   "opcode_hex": "0x0035",
+   "name": "CharCreateReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC5F0",
+   "addr": {
+    "deserialize": "0x468E30",
+    "serialize": "0x468E60",
+    "handler": null
+   },
+   "field_names": [
+    "avatar_slot_1to4",
+    "name",
+    "second_string"
+   ],
+   "client_effect": "Sent (create dialog). The u8 is `first_empty_slot+1`, i.e. which of the 4 avatars (slot1 EORI, 2 SOMI, 3 KINYO, 4 SENA per shop-file mapping) is created, NOT gender. Rate-limit slot 1.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 54,
+   "opcode_hex": "0x0036",
+   "name": "CharCreateReply",
+   "upper_name": "CHAR_CREATE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD380",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x498FF0"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler: 1 -> if state==4 refresh char list, show UI 0x2082603; 0 or 4 -> msg 6 \"Invalid character name\"; 2 -> msg 0x51 \"Character already exists\"; 5 -> msg 7 \"This name is already in use\"; also releases the send rate-limit.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 55,
+   "opcode_hex": "0x0037",
+   "name": "CharCreateNotify",
+   "upper_name": "CHAR_CREATE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0xc"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x1c"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x24"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x2c"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD358",
+   "addr": {
+    "deserialize": "0x4833B0",
+    "serialize": "0x483410",
+    "handler": "0x499090"
+   },
+   "field_names": [
+    "char_id",
+    "slot_1to4",
+    "name",
+    "level_a",
+    "level_b",
+    "c",
+    "d"
+   ],
+   "client_effect": "Handler: shows msg 8 \"Character created\", fills the char slot struct (+0 id, +4 slot, +5 name, level, zeroed, c, d, inventory -1).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 56,
+   "opcode_hex": "0x0038",
+   "name": "CharDeleteReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC60C",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": null
+   },
+   "field_names": [
+    "name"
+   ],
+   "client_effect": "CharDeleteReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 57,
+   "opcode_hex": "0x0039",
+   "name": "CharDeleteReply",
+   "upper_name": "CHAR_DELETE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD330",
+   "addr": {
+    "deserialize": "0x48A100",
+    "serialize": "0x48A130",
+    "handler": "0x4991A0"
+   },
+   "field_names": [
+    "status",
+    "name"
+   ],
+   "client_effect": "Handler: status 1 -> msg 9 \"Character deleted\", wipes the matching slot (found by _stricmp of name).",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 58,
+   "opcode_hex": "0x003A",
+   "name": "CharSelectReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC628",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": null
+   },
+   "field_names": [
+    "name"
+   ],
+   "client_effect": "CharSelectReq. Sent when the player presses Start on a character.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 59,
+   "opcode_hex": "0x003B",
+   "name": "CharSelectReply",
+   "upper_name": "CHAR_SELECT_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD308",
+   "addr": {
+    "deserialize": "0x48A100",
+    "serialize": "0x48A130",
+    "handler": "0x499280"
+   },
+   "field_names": [
+    "status",
+    "name"
+   ],
+   "client_effect": "Handler: status 1 -> clears and rebuilds the player-info object from the selected char slot (copies 0x547 item dwords, 13 equipment entries), then sends ZoneJoinReq with (channel row id) unless already in state 5 (then state 7). status 3 -> back-from-aquarium path (re-sends ZoneJoinReq or state change). status 0 -> error log line 0x61A.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 61,
+   "opcode_hex": "0x003D",
+   "name": "ChannelListReply",
+   "upper_name": "CHANNEL_LIST_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4714748,
+      4714958
+     ],
+     "record": [
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD988",
+   "addr": {
+    "deserialize": "0x47F040",
+    "serialize": "0x47F1F0",
+    "handler": "0x4977B0"
+   },
+   "field_names": [
+    "count",
+    "channels[channel_id,map_index,name,load_a,load_b,load_c]"
+   ],
+   "client_effect": "Handler: fills (13 dwords per row, 0xC3 dwords init -1): +0 channel_id (id_a, sent back in ZoneJoinReq), +4 map_index 0..10 (id_b: indexes minimap file table and the map-file table, Paradise, PsALand, BDriver, pangaia, Aquafarm, Forest, Paradise2, BDriver2, Pangaia2, Tournament; also the shop level tier in FLShop), +8 name string, three u16 shown by the channel-select UI (probably current/max users, [I]). Count. Then state 6 if else state 4 (character select). THE STUB SENT THE WRONG LAYOUT.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 62,
+   "opcode_hex": "0x003E",
+   "name": "ZoneListReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC660",
+   "addr": {
+    "deserialize": "0x46E740",
+    "serialize": "0x480660",
+    "handler": null
+   },
+   "field_names": [
+    "i16"
+   ],
+   "client_effect": "ZoneListReq from the map-select UI.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 63,
+   "opcode_hex": "0x003F",
+   "name": "ZoneListReply",
+   "upper_name": "ZONE_LIST_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "list": true,
+     "loop": [
+      4715980,
+      4716141
+     ],
+     "record": [
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD960",
+   "addr": {
+    "deserialize": "0x47F510",
+    "serialize": "0x47F690",
+    "handler": "0x4978B0"
+   },
+   "field_names": [
+    "count",
+    "zones[id,name,i16]"
+   ],
+   "client_effect": "Handler: clears (0x28 bytes per id), stores id, name (copy to) and the i16, logs \"Zone List Index/Map Name\", then refreshes the map list UI. Used to label the maps.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 64,
+   "opcode_hex": "0x0040",
+   "name": "ZoneJoinReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC67C",
+   "addr": {
+    "deserialize": "0x469B20",
+    "serialize": "0x469B50",
+    "handler": null
+   },
+   "field_names": [
+    "channel_id",
+    "sub_id"
+   ],
+   "client_effect": "ZoneJoinReq: first i16 = id_a of the selected ChannelListReply row (*row), (selected sub-index).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 65,
+   "opcode_hex": "0x0041",
+   "name": "ZoneJoinReply",
+   "upper_name": "ZONE_JOIN_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x10"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD938",
+   "addr": {
+    "deserialize": "0x47F930",
+    "serialize": "0x47F980",
+    "handler": "0x497A60"
+   },
+   "field_names": [
+    "status",
+    "my_object_id",
+    "spawn_x",
+    "spawn_z",
+    "char_slot_1to4"
+   ],
+   "client_effect": "Handler. status 1: object id (compared with every world object id), x/z floats (calls terrain height), state 7 (in game), loads shop FOB for avatar slot-1 (EORI/SOMI/KINYO/SENA SHOP.FOB). If shop load fails -> error path. status 2 -> msg 0x38 \"capacity exceeded\"; 5,6 -> msg 0x4E \"Invalid level\".",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 67,
+   "opcode_hex": "0x0043",
+   "name": "ZoneExitReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC5D4",
+   "addr": {
+    "deserialize": "0x46E740",
+    "serialize": "0x480660",
+    "handler": null
+   },
+   "field_names": [
+    "i16"
+   ],
+   "client_effect": "ZoneExitReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 68,
+   "opcode_hex": "0x0044",
+   "name": "ZoneExitReply",
+   "upper_name": "ZONE_EXIT_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD8E8",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x497CD0"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler: status 1 -> copies player-info back into the char slot arrays, goes back to the previous state (char/map select); status 0 -> error log.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 69,
+   "opcode_hex": "0x0045",
+   "name": "CharHPNotify",
+   "upper_name": "CHAR_HP_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x8"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD8C0",
+   "addr": {
+    "deserialize": "0x483F90",
+    "serialize": "0x483FC0",
+    "handler": "0x499B10"
+   },
+   "field_names": [
+    "object_id",
+    "hp",
+    "hp_max"
+   ],
+   "client_effect": "Handler: only in state 7; finds object by id; for the local player sets HP/max HP, others.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 101,
+   "opcode_hex": "0x0065",
+   "name": "GameTimeNotify",
+   "upper_name": "GAME_TIME_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD628",
+   "addr": {
+    "deserialize": "0x480430",
+    "serialize": "0x480460",
+    "handler": "0x498D10"
+   },
+   "field_names": [
+    "hour",
+    "minute"
+   ],
+   "client_effect": "Handler: sets the in-game clock (day/night, Chemilight check 21.5h-24h and 0-5.25h in ThrowCorkReply)",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 102,
+   "opcode_hex": "0x0066",
+   "name": "WeatherNotify",
+   "upper_name": "WEATHER_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD600",
+   "addr": {
+    "deserialize": "0x480430",
+    "serialize": "0x480460",
+    "handler": "0x498D40"
+   },
+   "field_names": [
+    "kind_1_or_3",
+    "value"
+   ],
+   "client_effect": "Handler: kind 1 -> weather type 7?/value, kind 3 -> type 4; passes (type,value) to (weather/sky).",
+   "core": "useful",
+   "evidence": "inferred"
+  },
+  {
+   "opcode": 103,
+   "opcode_hex": "0x0067",
+   "name": "AddPCNotify",
+   "upper_name": "ADD_PC_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0xc"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x18"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x1a"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x1c"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x20"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x24"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x28"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x2c"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x30"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x34"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x35"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4455674,
+      4455746
+     ],
+     "record": [
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BC1B4",
+   "addr": {
+    "deserialize": "0x43FC30",
+    "serialize": "0x43FD50",
+    "handler": "0x497FB0"
+   },
+   "field_names": [
+    "object_id",
+    "avatar_slot",
+    "name",
+    "i16",
+    "i16",
+    "x",
+    "y",
+    "z",
+    "f",
+    "f",
+    "f",
+    "state",
+    "u8",
+    "equip_count",
+    "equipment[slot,item_key]"
+   ],
+   "client_effect": "Handler: spawns another player (object 0x1060 bytes) unless an object with that id exists; logs error if x==0 or state>2; applies equipment list. Not needed for the local player.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 104,
+   "opcode_hex": "0x0068",
+   "name": "PCStateNotify",
+   "upper_name": "PC_STATE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0xa"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC1EC",
+   "addr": {
+    "deserialize": "0x440520",
+    "serialize": "0x440580",
+    "handler": "0x498320"
+   },
+   "field_names": [
+    "object_id",
+    "state",
+    "i16",
+    "x",
+    "z",
+    "u32",
+    "f32"
+   ],
+   "client_effect": "Handler -> switch on state 1..6 (walk/idle/sit animations of other players).",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 105,
+   "opcode_hex": "0x0069",
+   "name": "DeleteObjectNotify",
+   "upper_name": "DELETE_OBJECT_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD7E0",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": "0x4983D0"
+   },
+   "field_names": [
+    "object_id"
+   ],
+   "client_effect": "Handler -> removes world object by id.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 106,
+   "opcode_hex": "0x006A",
+   "name": "MoveReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x10"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x14"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x18"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC698",
+   "addr": {
+    "deserialize": "0x469D70",
+    "serialize": "0x469DD0",
+    "handler": null
+   },
+   "field_names": [
+    "to_x",
+    "to_y",
+    "to_z",
+    "from_x",
+    "from_y",
+    "from_z",
+    "mode"
+   ],
+   "client_effect": "MoveReq built click-to-move; the client moves locally without waiting for a reply (MoveOKReply/MoveErrorReply handler is the empty function).",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 107,
+   "opcode_hex": "0x006B",
+   "name": "MoveNotify",
+   "upper_name": "MOVE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x10"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x14"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x18"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x1c"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD848",
+   "addr": {
+    "deserialize": "0x47FEC0",
+    "serialize": "0x47FF30",
+    "handler": "0x497E40"
+   },
+   "field_names": [
+    "object_id",
+    "x1",
+    "y1",
+    "z1",
+    "x2",
+    "y2",
+    "z2",
+    "mode"
+   ],
+   "client_effect": "Other players only.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 108,
+   "opcode_hex": "0x006C",
+   "name": "MoveCompleteReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC6B4",
+   "addr": {
+    "deserialize": "0x469FE0",
+    "serialize": "0x46A020",
+    "handler": null
+   },
+   "field_names": [
+    "x",
+    "y",
+    "z",
+    "mode"
+   ],
+   "client_effect": "MoveCompleteReq.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 109,
+   "opcode_hex": "0x006D",
+   "name": "MoveCompleteNotify",
+   "upper_name": "MOVE_COMPLETE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x10"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD820",
+   "addr": {
+    "deserialize": "0x480090",
+    "serialize": "0x4800E0",
+    "handler": "0x497F10"
+   },
+   "field_names": [
+    "object_id",
+    "x",
+    "y",
+    "z",
+    "mode"
+   ],
+   "client_effect": "Other players only.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 110,
+   "opcode_hex": "0x006E",
+   "name": "MoveOKReply",
+   "upper_name": "MOVE_OK_REPLY",
+   "direction": "S->C",
+   "fields": [],
+   "vtable": "0x5BD898",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": "0x426D30"
+   },
+   "field_names": [],
+   "client_effect": "No-op handler.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 111,
+   "opcode_hex": "0x006F",
+   "name": "MoveErrorReply",
+   "upper_name": "MOVE_ERROR_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD870",
+   "addr": {
+    "deserialize": "0x47FD60",
+    "serialize": "0x47FD90",
+    "handler": "0x426D30"
+   },
+   "field_names": [
+    "x",
+    "y",
+    "z"
+   ],
+   "client_effect": "No-op handler.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 112,
+   "opcode_hex": "0x0070",
+   "name": "ChatReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC6D0",
+   "addr": {
+    "deserialize": "0x48B790",
+    "serialize": "0x48B7C0",
+    "handler": null
+   },
+   "field_names": [
+    "text",
+    "channel"
+   ],
+   "client_effect": "ChatReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 113,
+   "opcode_hex": "0x0071",
+   "name": "ChatNotify",
+   "upper_name": "CHAT_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x14"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD7B8",
+   "addr": {
+    "deserialize": "0x4802B0",
+    "serialize": "0x4802F0",
+    "handler": "0x498590"
+   },
+   "field_names": [
+    "object_id",
+    "sender_name",
+    "text",
+    "channel_kind"
+   ],
+   "client_effect": "Handler: kind 7 -> chat balloon over the object; kind 3 = notice/system; others = chat window lines.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 114,
+   "opcode_hex": "0x0072",
+   "name": "LevelUpNotify",
+   "upper_name": "LEVELUP_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDD04",
+   "addr": {
+    "deserialize": "0x483830",
+    "serialize": "0x483860",
+    "handler": "0x499530"
+   },
+   "field_names": [
+    "kind_0_level_1_grade",
+    "object_id",
+    "new_level"
+   ],
+   "client_effect": "Handler: for the local player kind 0 -> (level) and sound 6, kind 1 -> (grade) and sound 0xB; shows level-up effect for object id.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 115,
+   "opcode_hex": "0x0073",
+   "name": "UpdateExpNotify",
+   "upper_name": "UPDATE_EXP_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDD20",
+   "addr": {
+    "deserialize": "0x483990",
+    "serialize": "0x4839D0",
+    "handler": "0x4996F0"
+   },
+   "field_names": [
+    "kind_0_exp_1_grade_exp",
+    "u8",
+    "value",
+    "progress_f32"
+   ],
+   "client_effect": "Handler: kind 0 -> sets (value) and (f32 = progress inside current level, used for the exp bar); kind 1 -> and prints \"gained/lost N\" using text ids 0x3B/0x3C/0x3D.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 116,
+   "opcode_hex": "0x0074",
+   "name": "UpdateGoldNotify",
+   "upper_name": "UPDATE_GOLD_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDD3C",
+   "addr": {
+    "deserialize": "0x483B10",
+    "serialize": "0x483B40",
+    "handler": "0x499860"
+   },
+   "field_names": [
+    "gold",
+    "second_currency"
+   ],
+   "client_effect": "Handler of the char struct (player-info). Prints \"+N ping\" if msg byte==1 (that byte is NOT in the wire format = stale heap, so the message prints at random).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 117,
+   "opcode_hex": "0x0075",
+   "name": "UpdateBestfishNotify",
+   "upper_name": "UPDATE_BESTFISH_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x8"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDD58",
+   "addr": {
+    "deserialize": "0x483C70",
+    "serialize": "0x483CA0",
+    "handler": "0x426D30"
+   },
+   "field_names": [
+    "u32",
+    "f32",
+    "i16"
+   ],
+   "client_effect": "No-op handler. Best-fish record; client ignores it.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 118,
+   "opcode_hex": "0x0076",
+   "name": "ErrorNotify",
+   "upper_name": "ERROR_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDA28",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": "0x4974C0"
+   },
+   "field_names": [
+    "error_code"
+   ],
+   "client_effect": "Handler: 0 -> \"all fishing tools are not ready\" (Korean text), 1 -> wrong bait, 2 -> fishing-ready request failed, 3 -> item use failed, else undefined error; shown as system chat line.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 119,
+   "opcode_hex": "0x0077",
+   "name": "CheatNotify",
+   "upper_name": "CHEAT_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD790",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": "0x498430"
+   },
+   "field_names": [
+    "text"
+   ],
+   "client_effect": "Handler: admin/cheat notice, shown as notice.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 120,
+   "opcode_hex": "0x0078",
+   "name": "UpdateAbilityNotify",
+   "upper_name": "UPDATE_ABILITY_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x6"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x8"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0xa"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0xc"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0xe"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x10"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDD74",
+   "addr": {
+    "deserialize": "0x483DD0",
+    "serialize": "0x483E40",
+    "handler": "0x499950"
+   },
+   "field_names": [
+    "char_slot",
+    "strength",
+    "luck",
+    "focus_power",
+    "focus_rate",
+    "equip_capacity",
+    "hp",
+    "hp_max"
+   ],
+   "client_effect": "Handler: if slot matches the active char, writes player-info /84/88/8C/90 (the five stats), hp, hp_max; sets In non-game state writes the 7 values into the char struct. Stat names from tips GAMEIN 0xA2..0xA6 (Strength, Luck, Focus Power, Focus Rate, Equipment Capacity).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 201,
+   "opcode_hex": "0x00C9",
+   "name": "TakeChairReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC6EC",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": null
+   },
+   "field_names": [
+    "seat_index"
+   ],
+   "client_effect": "TakeChairReq (u8 = chair id returned by the seat picker).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 202,
+   "opcode_hex": "0x00CA",
+   "name": "TakeChairReply",
+   "upper_name": "TAKE_CHAIR_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD740",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x474870"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler (local player): 1 OK -> UI 0x2082102, enters fishing stance ((-1)); 0 -> message string pointer (GAMEIN 0x14 \"Need to equip a fishing rod before sitting\" / 0x15 \"This seat is already taken\"); 4 -> client checks equip slots 10 (msg GAMEIN 0x16 Bait not ready), 11 (Float 0x17), 12 (Hook 0x18).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 203,
+   "opcode_hex": "0x00CB",
+   "name": "TakeChairNotify",
+   "upper_name": "TAKE_CHAIR_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCE40",
+   "addr": {
+    "deserialize": "0x476170",
+    "serialize": "0x4761A0",
+    "handler": "0x4749B0"
+   },
+   "field_names": [
+    "object_id",
+    "seat"
+   ],
+   "client_effect": "Other players: handler -> seats object id.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 204,
+   "opcode_hex": "0x00CC",
+   "name": "RiseChairReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC7B0",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   },
+   "field_names": [],
+   "client_effect": "RiseChairReq.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 205,
+   "opcode_hex": "0x00CD",
+   "name": "RiseChairNotify",
+   "upper_name": "RISE_CHAIR_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCEE8",
+   "addr": {
+    "deserialize": "0x476170",
+    "serialize": "0x4761A0",
+    "handler": "0x475FE0"
+   },
+   "field_names": [
+    "object_id",
+    "flag"
+   ],
+   "client_effect": "Handler: for the local object triggers the stand-up (flags); others animated.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 206,
+   "opcode_hex": "0x00CE",
+   "name": "FishingReadyReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC7CC",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   },
+   "field_names": [],
+   "client_effect": "FishingReadyReq sent when the player presses the \"ready/cast stance\" key (after the rod is equipped).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 208,
+   "opcode_hex": "0x00D0",
+   "name": "FishingReadyNotify",
+   "upper_name": "FISHING_READY_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD768",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": "0x4998F0"
+   },
+   "field_names": [
+    "object_id"
+   ],
+   "client_effect": "Handler -> object (ready animation). Server should echo the object id (the stub echoed the whole body).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 209,
+   "opcode_hex": "0x00D1",
+   "name": "ThrowCorkReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0xc"
+    }
+   ],
+   "vtable": "0x5BC708",
+   "addr": {
+    "deserialize": "0x47FD60",
+    "serialize": "0x47FD90",
+    "handler": null
+   },
+   "field_names": [
+    "cast_x",
+    "cast_z",
+    "power"
+   ],
+   "client_effect": "Built from TryCast: requires equip slots 10/11/12 occupied (msgs GAMEIN 0x16-0x18 otherwise), equip slot 8 (rod) durability > 0 (else msg 0xFB \"You must repair your fishing pole\"), fish-bag not full (msg 0x1E), then sends (table [...]) as 3 floats. Third value is a rod/cast-power constant selected by character/rod class.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 210,
+   "opcode_hex": "0x00D2",
+   "name": "ThrowCorkReply",
+   "upper_name": "THROW_CORK_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD6F4",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x474CC0"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler: status 1 -> cork lands: sets fishing state, checks night time window and low level to show chemilight hint. Other statuses: nothing.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 211,
+   "opcode_hex": "0x00D3",
+   "name": "ThrowCorkNotify",
+   "upper_name": "THROW_CORK_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCE5C",
+   "addr": {
+    "deserialize": "0x474C60",
+    "serialize": "0x474C90",
+    "handler": "0x474B00"
+   },
+   "field_names": [
+    "object_id",
+    "x",
+    "z"
+   ],
+   "client_effect": "Other players: handler -> shows their cork. Offline: skip.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 212,
+   "opcode_hex": "0x00D4",
+   "name": "BiteFishNotify",
+   "upper_name": "BITE_FISH_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCE78",
+   "addr": {
+    "deserialize": "0x474F80",
+    "serialize": "0x474FC0",
+    "handler": "0x474E20"
+   },
+   "field_names": [
+    "object_id",
+    "bite_pattern_u32",
+    "fish_id",
+    "size_factor_f32"
+   ],
+   "client_effect": "Handler. For the local player: object which sets current fish id, category from FISH+4, and the size value size*FISH.f5106 (x0.15 while level<=10); then stores timer/size and starts the bite phase. fish_id 0x5E (94, \"8thFishGod\") means the monster fight path.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 213,
+   "opcode_hex": "0x00D5",
+   "name": "StrikeFishTrade",
+   "upper_name": "STRIKE_FISH_TRADE",
+   "direction": "both",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC724",
+   "addr": {
+    "deserialize": "0x476170",
+    "serialize": "0x4761A0",
+    "handler": "0x475000"
+   },
+   "field_names": [
+    "object_id",
+    "strike_flag"
+   ],
+   "client_effect": "C->S StrikeFishTrade sent: flag 0 (normal strike gesture), flag 1 when state==2 (perfect/auto strike). S->C copy: handler plays the strike animation of OTHER players only (skipped for the local object).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 214,
+   "opcode_hex": "0x00D6",
+   "name": "StrikeFishReply",
+   "upper_name": "STRIKE_FISH_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x8"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0xc"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x10"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x14"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x16"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x18"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x1a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1c"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCE94",
+   "addr": {
+    "deserialize": "0x4755A0",
+    "serialize": "0x475620",
+    "handler": "0x475070"
+   },
+   "field_names": [
+    "fish_id",
+    "size_factor_f32",
+    "gauge_a_u16",
+    "gauge_b_i32",
+    "p0",
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "flag"
+   ],
+   "client_effect": "Handler: builds the fight: fish id selects FISH row; allocates 50 rows x5 ints (value*100>>2) = the fight pattern table filled with p0..p4; sets HP bars (gauge_a, gauge_b*100/ftol); flag 0/1. Only when the fish category (FISH +4 u16) != 0.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 215,
+   "opcode_hex": "0x00D7",
+   "name": "FightingStartTrade",
+   "upper_name": "FIGHTING_START_TRADE",
+   "direction": "both",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC740",
+   "addr": {
+    "deserialize": "0x46ACB0",
+    "serialize": "0x46ACE0",
+    "handler": "0x4756B0"
+   },
+   "field_names": [
+    "object_id",
+    "u32"
+   ],
+   "client_effect": "C->S FightingStartTrade (sent only for fish 0x5E monster fights); S->C -> others only.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 216,
+   "opcode_hex": "0x00D8",
+   "name": "FightingMotionTrade",
+   "upper_name": "FIGHTING_MOTION_TRADE",
+   "direction": "both",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC778",
+   "addr": {
+    "deserialize": "0x46B1D0",
+    "serialize": "0x46B200",
+    "handler": "0x475F60"
+   },
+   "field_names": [
+    "object_id",
+    "motion",
+    "u8"
+   ],
+   "client_effect": "C->S motion broadcast from the fight loop; S->C -> animates others (motion 8-10, 0x11, 0x14-0x1B).",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 217,
+   "opcode_hex": "0x00D9",
+   "name": "FightingFinishReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0xc"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x10"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "u16",
+     "slot": "0x58",
+     "off": null
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC75C",
+   "addr": {
+    "deserialize": "0x46AF60",
+    "serialize": "0x46AFF0",
+    "handler": null
+   },
+   "field_names": [
+    "result",
+    "total_ability",
+    "fish_or_monster_id",
+    "ftol_u32",
+    "flag",
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "xor_checksum"
+   ],
+   "client_effect": "FightingFinishReq built: u8 result (1 = victory: fish HP reached 0, when <=0; 0 = fight lost/aborted), i32 = strength+luck+focusPower sum, u32 = id (of fish or monster value), u32 = ftol(float), u8 = 1 if cheat-key state, then the 5 stats as u16 + their XOR as u16 (anti-cheat). Server needs only result + id.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 218,
+   "opcode_hex": "0x00DA",
+   "name": "FightingFinishReply",
+   "upper_name": "FIGHTING_FINISH_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x18"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x1c"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x1d"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x40"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x38"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x3c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x48"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x4a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x4c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x4e"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x50"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x54"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCECC",
+   "addr": {
+    "deserialize": "0x475D90",
+    "serialize": "0x475E80",
+    "handler": "0x475920"
+   },
+   "field_names": [
+    "status",
+    "record(+8..+0x1B: unk,fish_id,length_cm_f32,caught_time,value)",
+    "category",
+    "bag_slot",
+    "reward_item_fields +0x38..+0x55"
+   ],
+   "client_effect": "Handler. status 1: copies record: fish id, f32 length cm, time_t, value, bag category (3 = fish keep-net), slot; stores into the keep-net (adds fish to bag, prints \"<fish> <len>cm You earned N ping\"); if (reward item key) != 0 opens the reward popup 0x2082104. Special: fish id 0x2B7 (695) = event item (sets). status 2: fight lost/fish escaped: stand-up reset + UI 0x2082150. other: error log 0x1AB then reset.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 219,
+   "opcode_hex": "0x00DB",
+   "name": "FightingFinishNotify",
+   "upper_name": "FIGHTING_FINISH_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCEB0",
+   "addr": {
+    "deserialize": "0x4758A0",
+    "serialize": "0x4758E0",
+    "handler": "0x475720"
+   },
+   "field_names": [
+    "object_id",
+    "flag",
+    "fish_id",
+    "f32"
+   ],
+   "client_effect": "Handler: others see the fight end; if flag!=0 and fish 0x5E triggers boss win UI.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 220,
+   "opcode_hex": "0x00DC",
+   "name": "FishUpNotify",
+   "upper_name": "FISHUP_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD678",
+   "addr": {
+    "deserialize": "0x4843F0",
+    "serialize": "0x484420",
+    "handler": "0x4761D0"
+   },
+   "field_names": [
+    "player_name",
+    "fish_id",
+    "length_cm"
+   ],
+   "client_effect": "Handler: system broadcast \"<player> <text0x40> <len>Cm <fish name>\" (format \"%s %s %0.2fCm %s\") shown in chat as notice for an exceptionally large catch by someone.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 221,
+   "opcode_hex": "0x00DD",
+   "name": "NPCFightingResultNotify",
+   "upper_name": "NPCFIGHTING_RESULT_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "list": true,
+     "loop": [
+      4773713,
+      4773868
+     ],
+     "record": [
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD650",
+   "addr": {
+    "deserialize": "0x48D690",
+    "serialize": "0x48D810",
+    "handler": "0x49B8F0"
+   },
+   "field_names": [
+    "name",
+    "u32",
+    "list[name,u8,i16]"
+   ],
+   "client_effect": "NPC boss fight result window.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 251,
+   "opcode_hex": "0x00FB",
+   "name": "TMTCreateReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x10"
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x1c"
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC874",
+   "addr": {
+    "deserialize": "0x46C470",
+    "serialize": "0x46C4D0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 252,
+   "opcode_hex": "0x00FC",
+   "name": "TMTCreateReply",
+   "upper_name": "TMT_CREATE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD100",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x49CD00"
+   }
+  },
+  {
+   "opcode": 253,
+   "opcode_hex": "0x00FD",
+   "name": "TMTCreateNotify",
+   "upper_name": "TMT_CREATE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x14"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD0D8",
+   "addr": {
+    "deserialize": "0x48AB60",
+    "serialize": "0x48ABA0",
+    "handler": "0x49CD80"
+   }
+  },
+  {
+   "opcode": 254,
+   "opcode_hex": "0x00FE",
+   "name": "TMTDeleteNotify",
+   "upper_name": "TMT_DELETE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD0B0",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": "0x49CE10"
+   }
+  },
+  {
+   "opcode": 255,
+   "opcode_hex": "0x00FF",
+   "name": "TMTJoinReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC890",
+   "addr": {
+    "deserialize": "0x470730",
+    "serialize": "0x470760",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 256,
+   "opcode_hex": "0x0100",
+   "name": "TMTJoinReply",
+   "upper_name": "TMT_JOIN_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x18"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x19"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x1a"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x1c"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x20"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD088",
+   "addr": {
+    "deserialize": "0x48AE80",
+    "serialize": "0x48AEF0",
+    "handler": "0x49CE40"
+   }
+  },
+  {
+   "opcode": 257,
+   "opcode_hex": "0x0101",
+   "name": "TMTJoinNotify",
+   "upper_name": "TMT_JOIN_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x8"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x14"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD060",
+   "addr": {
+    "deserialize": "0x48B110",
+    "serialize": "0x48B140",
+    "handler": "0x49D0D0"
+   }
+  },
+  {
+   "opcode": 258,
+   "opcode_hex": "0x0102",
+   "name": "TMTUsersNotify",
+   "upper_name": "TMT_USERS_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "list": true,
+     "loop": [
+      4764553,
+      4764717
+     ],
+     "record": [
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i16",
+       "slot": "0x24",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD038",
+   "addr": {
+    "deserialize": "0x48B2C0",
+    "serialize": "0x48B450",
+    "handler": "0x49D150"
+   }
+  },
+  {
+   "opcode": 259,
+   "opcode_hex": "0x0103",
+   "name": "TMTExitReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC8C8",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 260,
+   "opcode_hex": "0x0104",
+   "name": "TMTExitNotify",
+   "upper_name": "TMT_EXIT_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD010",
+   "addr": {
+    "deserialize": "0x48B790",
+    "serialize": "0x48B7C0",
+    "handler": "0x49D1E0"
+   }
+  },
+  {
+   "opcode": 261,
+   "opcode_hex": "0x0105",
+   "name": "TMTOwnerNotify",
+   "upper_name": "TMT_OWNER_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCFE8",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": "0x49D360"
+   }
+  },
+  {
+   "opcode": 262,
+   "opcode_hex": "0x0106",
+   "name": "TMTListReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC8AC",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 263,
+   "opcode_hex": "0x0107",
+   "name": "TMTListNotify",
+   "upper_name": "TMT_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "list": true,
+     "loop": [
+      4766636,
+      4766797
+     ],
+     "record": [
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BCFC0",
+   "addr": {
+    "deserialize": "0x48BAF0",
+    "serialize": "0x48BC70",
+    "handler": "0x49D450"
+   }
+  },
+  {
+   "opcode": 264,
+   "opcode_hex": "0x0108",
+   "name": "TMTReviewReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BC954",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 265,
+   "opcode_hex": "0x0109",
+   "name": "TMTReviewReply",
+   "upper_name": "TMT_REVIEW_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x11"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x12"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x14"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x18"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCF98",
+   "addr": {
+    "deserialize": "0x48BFA0",
+    "serialize": "0x48C000",
+    "handler": "0x49D4E0"
+   }
+  },
+  {
+   "opcode": 266,
+   "opcode_hex": "0x010A",
+   "name": "TMTStartReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC8E4",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 267,
+   "opcode_hex": "0x010B",
+   "name": "TMTStartReply",
+   "upper_name": "TMT_START_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDFA4",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x49D770"
+   }
+  },
+  {
+   "opcode": 268,
+   "opcode_hex": "0x010C",
+   "name": "TMTStartNotify",
+   "upper_name": "TMT_START_NOTIFY",
+   "direction": "S->C",
+   "fields": [],
+   "vtable": "0x5BDFC0",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": "0x49D800"
+   }
+  },
+  {
+   "opcode": 269,
+   "opcode_hex": "0x010D",
+   "name": "TMTReadyReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC900",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 270,
+   "opcode_hex": "0x010E",
+   "name": "TMTReadyNotify",
+   "upper_name": "TMT_READY_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCF70",
+   "addr": {
+    "deserialize": "0x48B790",
+    "serialize": "0x48B7C0",
+    "handler": "0x49D570"
+   }
+  },
+  {
+   "opcode": 271,
+   "opcode_hex": "0x010F",
+   "name": "TMTRankNotify",
+   "upper_name": "TMT_RANK_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x10"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDFDC",
+   "addr": {
+    "deserialize": "0x48C5C0",
+    "serialize": "0x48C5F0",
+    "handler": "0x49DA40"
+   }
+  },
+  {
+   "opcode": 272,
+   "opcode_hex": "0x0110",
+   "name": "TMTFinishNotify",
+   "upper_name": "TMT_FINISH_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "list": true,
+     "loop": [
+      4769948,
+      4770109
+     ],
+     "record": [
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BDFF8",
+   "addr": {
+    "deserialize": "0x48C7E0",
+    "serialize": "0x48C960",
+    "handler": "0x49D870"
+   }
+  },
+  {
+   "opcode": 274,
+   "opcode_hex": "0x0112",
+   "name": "TMTInviteReply",
+   "upper_name": "TMT_INVITE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE014",
+   "addr": {
+    "deserialize": "0x48A100",
+    "serialize": "0x48A130",
+    "handler": "0x49DAA0"
+   }
+  },
+  {
+   "opcode": 275,
+   "opcode_hex": "0x0113",
+   "name": "TMTInviteNotify",
+   "upper_name": "TMT_INVITE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE030",
+   "addr": {
+    "deserialize": "0x48CF00",
+    "serialize": "0x48CF30",
+    "handler": "0x49DAF0"
+   }
+  },
+  {
+   "opcode": 278,
+   "opcode_hex": "0x0116",
+   "name": "TMTModifyRelay",
+   "upper_name": "TMT_MODIFY_RELAY",
+   "direction": "both",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x6"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0xa"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0xc"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0xe"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC938",
+   "addr": {
+    "deserialize": "0x46D310",
+    "serialize": "0x46D380",
+    "handler": "0x49D610"
+   }
+  },
+  {
+   "opcode": 279,
+   "opcode_hex": "0x0117",
+   "name": "TMTPurgeReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC91C",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 280,
+   "opcode_hex": "0x0118",
+   "name": "TMTPurgeReply",
+   "upper_name": "TMT_PURGE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCF48",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x49D5C0"
+   }
+  },
+  {
+   "opcode": 301,
+   "opcode_hex": "0x012D",
+   "name": "ItemListNotify",
+   "upper_name": "ITEM_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "list": true,
+     "loop": [
+      4736478,
+      4736685
+     ],
+     "record": [
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD5D8",
+   "addr": {
+    "deserialize": "0x484590",
+    "serialize": "0x4846C0",
+    "handler": "0x4763C0"
+   },
+   "field_names": [
+    "char_slot",
+    "count",
+    "items[serial,item_key,count_or_flag,param_c,stat_a,stat_b,stat_c,stat_d,durability,container,slot]"
+   ],
+   "client_effect": "Handler: record -> item struct (30 dwords): [0]=item_key (wire +4), [1]=u8 (wire +8), [2]=wire, [3]=serial (wire +0), [5]=durability (wire; read by TryCast as \" < 1 -> must repair rod\"), 4 x i16 extra stats. container 1,2,4 -> adds to bag; 5 -> equipped slot of char ((char*0x17+slot)*0x80); 6 -> quick slot; 7 -> cash/event.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 302,
+   "opcode_hex": "0x012E",
+   "name": "FishListNotify",
+   "upper_name": "FISH_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "list": true,
+     "loop": [
+      4737603,
+      4737855
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD5B0",
+   "addr": {
+    "deserialize": "0x484A00",
+    "serialize": "0x484B50",
+    "handler": "0x4766E0"
+   },
+   "field_names": [
+    "count",
+    "fish[uid,fish_id,length_cm,caught_time,value,category,slot,...]"
+   ],
+   "client_effect": "Handler: date string from caught_time, category 3 -> keep-net, category 10 -> aquarium-fish bag.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 303,
+   "opcode_hex": "0x012F",
+   "name": "ItemMoveReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC7E8",
+   "addr": {
+    "deserialize": "0x46B760",
+    "serialize": "0x46B7A0",
+    "handler": null
+   },
+   "field_names": [
+    "from_container",
+    "from_slot",
+    "to_container",
+    "to_slot"
+   ],
+   "client_effect": "ItemMoveReq from inventory/equip UI (many callers...).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 304,
+   "opcode_hex": "0x0130",
+   "name": "ItemMoveReply",
+   "upper_name": "ITEM_MOVE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x25"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x18"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1e"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x20"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x44"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x45"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x28"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x2c"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x30"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x34"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x38"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x3a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x3c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x3e"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD588",
+   "addr": {
+    "deserialize": "0x484EB0",
+    "serialize": "0x484FC0",
+    "handler": "0x476850"
+   },
+   "field_names": [
+    "status",
+    "container",
+    "slot",
+    "uid?",
+    "item_key",
+    "...two item records (source and target)"
+   ],
+   "client_effect": "Handler (362 lines): updates source and target bag slots with the two records returned; equipment changes alter the avatar.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 305,
+   "opcode_hex": "0x0131",
+   "name": "EquipChangeNotify",
+   "upper_name": "EQUIP_CHANGE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD560",
+   "addr": {
+    "deserialize": "0x4851C0",
+    "serialize": "0x4851F0",
+    "handler": "0x476F50"
+   },
+   "field_names": [
+    "object_id",
+    "slot",
+    "item_key"
+   ],
+   "client_effect": "Handler: other player equipped something (avatar update). For self the data comes from ItemMoveReply.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 306,
+   "opcode_hex": "0x0132",
+   "name": "InvenSizeNotify",
+   "upper_name": "INVEN_SIZE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x6"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x7"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD538",
+   "addr": {
+    "deserialize": "0x485300",
+    "serialize": "0x485350",
+    "handler": "0x476FE0"
+   },
+   "field_names": [
+    "bag1",
+    "bag2",
+    "bag3",
+    "fishbag",
+    "aquabag",
+    "u8"
+   ],
+   "client_effect": "Handler: inventory capacities: sizes of each container (keep-net size etc.).",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 307,
+   "opcode_hex": "0x0133",
+   "name": "ItemBuyReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC804",
+   "addr": {
+    "deserialize": "0x46BB00",
+    "serialize": "0x46BB30",
+    "handler": null
+   },
+   "field_names": [
+    "shop_item_key",
+    "qty",
+    "text(empty)"
+   ],
+   "client_effect": "ItemBuyReq from the shop UI (etc.): item key = FLShop record.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 308,
+   "opcode_hex": "0x0134",
+   "name": "ItemBuyReply",
+   "upper_name": "ITEM_BUY_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x25"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD510",
+   "addr": {
+    "deserialize": "0x485480",
+    "serialize": "0x485A10",
+    "handler": "0x4770B0"
+   },
+   "field_names": [
+    "status",
+    "new_item_uid",
+    "item_key",
+    "qty",
+    "container",
+    "slot"
+   ],
+   "client_effect": "Handler: 1 OK -> adds item to bag, message \"<item> purchased\" (GAMEIN 0xDF). 0 FAILED(log), 2 BAD_ITEMID(log), 3 -> msg 0x0A \"Insufficient ping\", 4 NOT_AVATAR(log), 5 -> msg 0x0C \"Inventory is full\", 6 -> msg 0x44 \"Level too low to purchase item\". Gold is NOT in this packet: server must send UpdateGoldNotify.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 309,
+   "opcode_hex": "0x0135",
+   "name": "ItemSellReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC820",
+   "addr": {
+    "deserialize": "0x46BCC0",
+    "serialize": "0x46BD00",
+    "handler": null
+   },
+   "field_names": [
+    "container",
+    "slot",
+    "item_uid",
+    "qty"
+   ],
+   "client_effect": "ItemSellReq.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 310,
+   "opcode_hex": "0x0136",
+   "name": "ItemSellReply",
+   "upper_name": "ITEM_SELL_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x6"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD4E8",
+   "addr": {
+    "deserialize": "0x4855B0",
+    "serialize": "0x485600",
+    "handler": "0x4772A0"
+   },
+   "field_names": [
+    "status",
+    "container_kind",
+    "slot_or_qty",
+    "gold",
+    "second_currency"
+   ],
+   "client_effect": "Handler: status 1 -> removes/updates item (kinds 1,2,4; 3 fish; 5 equipment; 7 cash), sets gold and second currency, refreshes shop UI. status 4 -> msg 0x19?? see handler (dialog 0x2089000 mode 2). ERR(BWHERE_EQUIP_SPECIAL_ITEM) logged for equipped specials.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 311,
+   "opcode_hex": "0x0137",
+   "name": "ItemDropReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC83C",
+   "addr": {
+    "deserialize": "0x46B1D0",
+    "serialize": "0x46B200",
+    "handler": null
+   },
+   "field_names": [
+    "item_uid",
+    "container",
+    "slot"
+   ],
+   "client_effect": "ItemDropReq - discard/ delete.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 312,
+   "opcode_hex": "0x0138",
+   "name": "ItemDropReply",
+   "upper_name": "ITEM_DROP_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD4C0",
+   "addr": {
+    "deserialize": "0x485890",
+    "serialize": "0x4858E0",
+    "handler": "0x477500"
+   },
+   "field_names": [
+    "status",
+    "u32",
+    "i32",
+    "u8",
+    "u8"
+   ],
+   "client_effect": "Handler (280 lines): removes/destroys an item or fish.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 313,
+   "opcode_hex": "0x0139",
+   "name": "ItemUseReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCBBC",
+   "addr": {
+    "deserialize": "0x46B1D0",
+    "serialize": "0x46B200",
+    "handler": null
+   },
+   "field_names": [
+    "item_uid",
+    "container",
+    "slot"
+   ],
+   "client_effect": "ItemUseReq: consumables (HP potions, stat boosters, EXP/Ping +20% items).",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 314,
+   "opcode_hex": "0x013A",
+   "name": "ItemUseReply",
+   "upper_name": "ITEM_USE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDE1C",
+   "addr": {
+    "deserialize": "0x486970",
+    "serialize": "0x4869B0",
+    "handler": "0x4786A0"
+   },
+   "field_names": [
+    "status",
+    "kind",
+    "value",
+    "value2"
+   ],
+   "client_effect": "Handler: applies effect: HP recover, stats +5/+10/+100/+15, bonus flags (EXP +20%) / (Ping +20%), timers; messages GAMEIN 0xE6-0xF7.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 315,
+   "opcode_hex": "0x013B",
+   "name": "ItemUseNotify",
+   "upper_name": "ITEM_USE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDE38",
+   "addr": {
+    "deserialize": "0x486AF0",
+    "serialize": "0x486B20",
+    "handler": "0x478E80"
+   },
+   "field_names": [
+    "object_id",
+    "item_key",
+    "u32"
+   ],
+   "client_effect": "Others see an item use.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 316,
+   "opcode_hex": "0x013C",
+   "name": "UsedItemNotify",
+   "upper_name": "USED_ITEM_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x25"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD498",
+   "addr": {
+    "deserialize": "0x485480",
+    "serialize": "0x485A10",
+    "handler": "0x477980"
+   },
+   "field_names": [
+    "status",
+    "container",
+    "slot",
+    "uid",
+    "item_key",
+    "qty"
+   ],
+   "client_effect": "Handler: item quantity update after use.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 317,
+   "opcode_hex": "0x013D",
+   "name": "ItemActiveNotify",
+   "upper_name": "ITEM_ACTIVE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x25"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDD90",
+   "addr": {
+    "deserialize": "0x485B50",
+    "serialize": "0x485BA0",
+    "handler": "0x477BB0"
+   },
+   "field_names": [
+    "uid",
+    "container",
+    "slot",
+    "item_key",
+    "u32",
+    "u8"
+   ],
+   "client_effect": "Handler: item activation/ expiry change.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 318,
+   "opcode_hex": "0x013E",
+   "name": "SellAllFishReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC858",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   },
+   "field_names": [],
+   "client_effect": "SellAllFishReq: sell the whole keep-net.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 319,
+   "opcode_hex": "0x013F",
+   "name": "SellAllFishReply",
+   "upper_name": "SELL_ALLFISH_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD470",
+   "addr": {
+    "deserialize": "0x485730",
+    "serialize": "0x485770",
+    "handler": "0x477C50"
+   },
+   "field_names": [
+    "status",
+    "fish_count",
+    "gold",
+    "second_currency"
+   ],
+   "client_effect": "Handler: status 1 -> clears the fish-bag slots (with -1) up to count, sets gold and second currency, trims catalog list; status 0 -> same but logs \"SELL_ALLFISH FAIL\".",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 320,
+   "opcode_hex": "0x0140",
+   "name": "AddItemListNotify",
+   "upper_name": "ADDITEM_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "list": true,
+     "loop": [
+      4736478,
+      4736685
+     ],
+     "record": [
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD448",
+   "addr": {
+    "deserialize": "0x484590",
+    "serialize": "0x4846C0",
+    "handler": "0x477E80"
+   },
+   "field_names": [
+    "char_slot",
+    "count",
+    "items[...]"
+   ],
+   "client_effect": "Handler: adds items (e.g. quest/event/drop rewards) to bags.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 321,
+   "opcode_hex": "0x0141",
+   "name": "RemoveItemListNotify",
+   "upper_name": "REMOVEITEM_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4743094,
+      4743164
+     ],
+     "record": [
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": "0x8"
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD420",
+   "addr": {
+    "deserialize": "0x485F70",
+    "serialize": "0x486010",
+    "handler": "0x478040"
+   },
+   "field_names": [
+    "char_slot",
+    "count",
+    "removed[container,slot]"
+   ],
+   "client_effect": "Handler: removes items.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 322,
+   "opcode_hex": "0x0142",
+   "name": "DropItemNotify",
+   "upper_name": "DROP_ITEM_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0xc"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x14"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x16"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x18"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1a"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x1c"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x20"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDE00",
+   "addr": {
+    "deserialize": "0x486770",
+    "serialize": "0x4867F0",
+    "handler": "0x478300"
+   },
+   "field_names": [
+    "object_id",
+    "item_uid",
+    "container",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g"
+   ],
+   "client_effect": "Handler: item dropped into the world (popup).",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 323,
+   "opcode_hex": "0x0143",
+   "name": "ExpiredFunctionNotify",
+   "upper_name": "EXPIRED_FUNCTION_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDE54",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x478F70"
+   }
+  },
+  {
+   "opcode": 324,
+   "opcode_hex": "0x0144",
+   "name": "RepaireItemReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCCB8",
+   "addr": {
+    "deserialize": "0x46B1D0",
+    "serialize": "0x46B200",
+    "handler": null
+   },
+   "field_names": [
+    "item_uid",
+    "container",
+    "slot"
+   ],
+   "client_effect": "RepaireItemReq.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 325,
+   "opcode_hex": "0x0145",
+   "name": "RepaireItemReply",
+   "upper_name": "REPAIRE_ITEM_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDE8C",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x479420"
+   },
+   "field_names": [
+    "status",
+    "gold"
+   ],
+   "client_effect": "Handler.",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 326,
+   "opcode_hex": "0x0146",
+   "name": "ChangeDurabilityNotify",
+   "upper_name": "CHANGE_DURABILITY_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDEA8",
+   "addr": {
+    "deserialize": "0x487220",
+    "serialize": "0x487250",
+    "handler": "0x479560"
+   },
+   "field_names": [
+    "container",
+    "slot",
+    "durability"
+   ],
+   "client_effect": "Handler: sets durability; dialog msg 0xFB \"You must repair your fishing pole!\" when 0.",
+   "core": "required",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 327,
+   "opcode_hex": "0x0147",
+   "name": "ExpiredItemNotify",
+   "upper_name": "EXPIRED_ITEM_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "list": true,
+     "loop": [
+      4757644,
+      4757899
+     ],
+     "record": [
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD3F8",
+   "addr": {
+    "deserialize": "0x4897C0",
+    "serialize": "0x4899B0",
+    "handler": "0x4795A0"
+   },
+   "field_names": [
+    "count",
+    "list[item_key,expire_time]"
+   ],
+   "client_effect": "Handler: items expired notice (dialog 0x2082550).",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 328,
+   "opcode_hex": "0x0148",
+   "name": "FunctionListNotify",
+   "upper_name": "FUNCTION_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4746827,
+      4746899
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BDE70",
+   "addr": {
+    "deserialize": "0x486E10",
+    "serialize": "0x486EA0",
+    "handler": "0x4796A0"
+   },
+   "field_names": [
+    "count",
+    "list[function_id,remaining]"
+   ],
+   "client_effect": "Handler: active timed effects (EXP/Ping +20% flags).",
+   "core": "useful",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 329,
+   "opcode_hex": "0x0149",
+   "name": "ItemDivideReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0xc"
+    }
+   ],
+   "vtable": "0x5BCBD8",
+   "addr": {
+    "deserialize": "0x470280",
+    "serialize": "0x4702C0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 330,
+   "opcode_hex": "0x014A",
+   "name": "ItemDivideReply",
+   "upper_name": "ITEM_DIVIDE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x25"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x18"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1e"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x44"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x45"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x28"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x2c"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x30"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x38"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x3a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x3c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDEC4",
+   "addr": {
+    "deserialize": "0x489C40",
+    "serialize": "0x489D30",
+    "handler": "0x479900"
+   }
+  },
+  {
+   "opcode": 331,
+   "opcode_hex": "0x014B",
+   "name": "ItemRecoveryNotify",
+   "upper_name": "ITEM_RECOVERY_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x25"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x18"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1e"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDF18",
+   "addr": {
+    "deserialize": "0x48A260",
+    "serialize": "0x48A300",
+    "handler": "0x479F20"
+   }
+  },
+  {
+   "opcode": 352,
+   "opcode_hex": "0x0160",
+   "name": "AquaListNotify",
+   "upper_name": "AQUA_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4748425,
+      4748620
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD2E0",
+   "addr": {
+    "deserialize": "0x4873C0",
+    "serialize": "0x487570",
+    "handler": "0x473050"
+   },
+   "field_names": [
+    "char_slot",
+    "count",
+    "aquariums[id,owner,kind,name,f32]"
+   ],
+   "client_effect": "Handler: loads the aquarium list into aquarium UI.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 353,
+   "opcode_hex": "0x0161",
+   "name": "AquaAddNotify",
+   "upper_name": "AQUA_ADD_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD2B8",
+   "addr": {
+    "deserialize": "0x4878B0",
+    "serialize": "0x4878E0",
+    "handler": "0x4731C0"
+   }
+  },
+  {
+   "opcode": 354,
+   "opcode_hex": "0x0162",
+   "name": "AquaSelectReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BC970",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   },
+   "field_names": [
+    "aquarium_id"
+   ],
+   "client_effect": "AquaSelectReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 355,
+   "opcode_hex": "0x0163",
+   "name": "AquaSelectReply",
+   "upper_name": "AQUA_SELECT_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0xc"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD268",
+   "addr": {
+    "deserialize": "0x487A30",
+    "serialize": "0x487A70",
+    "handler": "0x4733A0"
+   },
+   "field_names": [
+    "status",
+    "u32",
+    "f32",
+    "u32"
+   ],
+   "client_effect": "Handler.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 358,
+   "opcode_hex": "0x0166",
+   "name": "AquaStatusReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCA18",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 359,
+   "opcode_hex": "0x0167",
+   "name": "AquaStatusReply",
+   "upper_name": "AQUA_STATUS_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u64",
+     "slot": "0x10",
+     "off": null
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD178",
+   "addr": {
+    "deserialize": "0x487CF0",
+    "serialize": "0x487D30",
+    "handler": "0x473DA0"
+   }
+  },
+  {
+   "opcode": 362,
+   "opcode_hex": "0x016A",
+   "name": "AquaFeedReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0xc"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x10"
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x14"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x18"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x1c"
+    }
+   ],
+   "vtable": "0x5BCA34",
+   "addr": {
+    "deserialize": "0x46E400",
+    "serialize": "0x46E460",
+    "handler": null
+   },
+   "field_names": [
+    "7 x u32"
+   ],
+   "client_effect": "AquaFeedReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 363,
+   "opcode_hex": "0x016B",
+   "name": "AquaFeedReply",
+   "upper_name": "AQUA_FEED_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x14"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4751398,
+      4751470
+     ],
+     "record": [
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD150",
+   "addr": {
+    "deserialize": "0x487FE0",
+    "serialize": "0x488080",
+    "handler": "0x473F60"
+   }
+  },
+  {
+   "opcode": 364,
+   "opcode_hex": "0x016C",
+   "name": "AquaReplaceWaterReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCA50",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 365,
+   "opcode_hex": "0x016D",
+   "name": "AquaReplaceWaterReply",
+   "upper_name": "AQUA_REPLACEWATER_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD128",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x474080"
+   }
+  },
+  {
+   "opcode": 366,
+   "opcode_hex": "0x016E",
+   "name": "AquaUpgradeReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BC98C",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 367,
+   "opcode_hex": "0x016F",
+   "name": "AquaUpgradeReply",
+   "upper_name": "AQUA_UPGRADE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD290",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x473220"
+   }
+  },
+  {
+   "opcode": 368,
+   "opcode_hex": "0x0170",
+   "name": "AquaRankingListReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BC9A8",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 369,
+   "opcode_hex": "0x0171",
+   "name": "AquaRankingListReply",
+   "upper_name": "AQUA_RANKINGLIST_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "list": true,
+     "loop": [
+      4752657,
+      4752864
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      }
+     ]
+    },
+    {
+     "list": true,
+     "loop": [
+      4752876,
+      4753104
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      }
+     ]
+    },
+    {
+     "list": true,
+     "loop": [
+      4753116,
+      4753344
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      }
+     ]
+    },
+    {
+     "type": "i8",
+     "slot": "0x30",
+     "off": "0x4d4"
+    }
+   ],
+   "vtable": "0x5BD240",
+   "addr": {
+    "deserialize": "0x488500",
+    "serialize": "0x488830",
+    "handler": "0x4734A0"
+   }
+  },
+  {
+   "opcode": 370,
+   "opcode_hex": "0x0172",
+   "name": "AquaViewReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BC9C4",
+   "addr": {
+    "deserialize": "0x46DC70",
+    "serialize": "0x46DCA0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 371,
+   "opcode_hex": "0x0173",
+   "name": "AquaViewReply",
+   "upper_name": "AQUA_VIEW_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4754663,
+      4754750
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD1C8",
+   "addr": {
+    "deserialize": "0x488C80",
+    "serialize": "0x488D50",
+    "handler": "0x473B10"
+   }
+  },
+  {
+   "opcode": 372,
+   "opcode_hex": "0x0174",
+   "name": "AquaRecommendReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BC9E0",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 373,
+   "opcode_hex": "0x0175",
+   "name": "AquaRecommendReply",
+   "upper_name": "AQUA_RECOMMEND_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD218",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x473810"
+   }
+  },
+  {
+   "opcode": 374,
+   "opcode_hex": "0x0176",
+   "name": "AquaRegistFavoriteReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x8"
+    }
+   ],
+   "vtable": "0x5BC9FC",
+   "addr": {
+    "deserialize": "0x46E0F0",
+    "serialize": "0x46E120",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 375,
+   "opcode_hex": "0x0177",
+   "name": "AquaRegistFavoriteReply",
+   "upper_name": "AQUA_REGFAVORITE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BD1F0",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x473930"
+   }
+  },
+  {
+   "opcode": 376,
+   "opcode_hex": "0x0178",
+   "name": "FavoriteAquaListNotify",
+   "upper_name": "AQUA_FAVORITELIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x18"
+    },
+    {
+     "list": true,
+     "loop": [
+      4756261,
+      4756601
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BD1A0",
+   "addr": {
+    "deserialize": "0x489230",
+    "serialize": "0x4894A0",
+    "handler": "0x473CE0"
+   }
+  },
+  {
+   "opcode": 451,
+   "opcode_hex": "0x01C3",
+   "name": "EventRegistReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCA88",
+   "addr": {
+    "deserialize": "0x46EA20",
+    "serialize": "0x46EA50",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 452,
+   "opcode_hex": "0x01C4",
+   "name": "EventRegistReply",
+   "upper_name": "EVENT_REGIST_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x20"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE04C",
+   "addr": {
+    "deserialize": "0x48D150",
+    "serialize": "0x48D1C0",
+    "handler": "0x499BC0"
+   },
+   "field_names": [
+    "status",
+    "i32",
+    "i32",
+    "u8",
+    "u32",
+    "u8",
+    "u8"
+   ],
+   "client_effect": "Handler: event reward popup.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 501,
+   "opcode_hex": "0x01F5",
+   "name": "TransactionReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCAA4",
+   "addr": {
+    "deserialize": "0x470730",
+    "serialize": "0x470760",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 502,
+   "opcode_hex": "0x01F6",
+   "name": "TransactionNotify",
+   "upper_name": "TRANSACTION_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x14"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDB0C",
+   "addr": {
+    "deserialize": "0x480860",
+    "serialize": "0x480890",
+    "handler": "0x499D40"
+   }
+  },
+  {
+   "opcode": 503,
+   "opcode_hex": "0x01F7",
+   "name": "TransactionPermitReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCAC0",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 504,
+   "opcode_hex": "0x01F8",
+   "name": "TransactionStartNotify",
+   "upper_name": "TRANSACTION_START_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDB28",
+   "addr": {
+    "deserialize": "0x4809B0",
+    "serialize": "0x4809E0",
+    "handler": "0x499EC0"
+   }
+  },
+  {
+   "opcode": 505,
+   "opcode_hex": "0x01F9",
+   "name": "OfferItemReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0xc"
+    }
+   ],
+   "vtable": "0x5BCADC",
+   "addr": {
+    "deserialize": "0x46F050",
+    "serialize": "0x46F0B0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 506,
+   "opcode_hex": "0x01FA",
+   "name": "OfferItemReply",
+   "upper_name": "OFFER_ITEM_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x6"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDB44",
+   "addr": {
+    "deserialize": "0x480B00",
+    "serialize": "0x480B40",
+    "handler": "0x49A0D0"
+   }
+  },
+  {
+   "opcode": 507,
+   "opcode_hex": "0x01FB",
+   "name": "OfferItemNotify",
+   "upper_name": "OFFER_ITEM_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x12"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x14"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x16"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x18"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x1c"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x20"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDB60",
+   "addr": {
+    "deserialize": "0x480C70",
+    "serialize": "0x480D50",
+    "handler": "0x49A2C0"
+   }
+  },
+  {
+   "opcode": 508,
+   "opcode_hex": "0x01FC",
+   "name": "AgreementReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCAF8",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 509,
+   "opcode_hex": "0x01FD",
+   "name": "AgreementNotify",
+   "upper_name": "AGREEMENT_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDB7C",
+   "addr": {
+    "deserialize": "0x480F00",
+    "serialize": "0x480F40",
+    "handler": "0x49A450"
+   }
+  },
+  {
+   "opcode": 510,
+   "opcode_hex": "0x01FE",
+   "name": "ConfirmReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCB14",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 511,
+   "opcode_hex": "0x01FF",
+   "name": "ConfirmNotify",
+   "upper_name": "CONFIRM_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDB98",
+   "addr": {
+    "deserialize": "0x480F00",
+    "serialize": "0x480F40",
+    "handler": "0x49A560"
+   }
+  },
+  {
+   "opcode": 512,
+   "opcode_hex": "0x0200",
+   "name": "TransactionCancelReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCB30",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 513,
+   "opcode_hex": "0x0201",
+   "name": "TransactionCancelNotify",
+   "upper_name": "TRANSACTION_CANCEL_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDBB4",
+   "addr": {
+    "deserialize": "0x480430",
+    "serialize": "0x480460",
+    "handler": "0x49A680"
+   }
+  },
+  {
+   "opcode": 551,
+   "opcode_hex": "0x0227",
+   "name": "CollectBaitStartReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCB4C",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 552,
+   "opcode_hex": "0x0228",
+   "name": "CollectBaitStartNotify",
+   "upper_name": "COLLECTBAIT_START_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDBD0",
+   "addr": {
+    "deserialize": "0x483B10",
+    "serialize": "0x483B40",
+    "handler": "0x478200"
+   }
+  },
+  {
+   "opcode": 553,
+   "opcode_hex": "0x0229",
+   "name": "CollectBaitFinishReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCB68",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 554,
+   "opcode_hex": "0x022A",
+   "name": "CollectBaitFinishNotify",
+   "upper_name": "COLLECTBAIT_FINISH_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDBEC",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x478280"
+   }
+  },
+  {
+   "opcode": 555,
+   "opcode_hex": "0x022B",
+   "name": "CollectBaitFinishReply",
+   "upper_name": "COLLECTBAIT_FINISH_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x20"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x21"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u64",
+     "slot": "0x10",
+     "off": "0x28"
+    },
+    {
+     "type": "u64",
+     "slot": "0x10",
+     "off": "0x30"
+    },
+    {
+     "type": "u64",
+     "slot": "0x10",
+     "off": "0x38"
+    },
+    {
+     "type": "u64",
+     "slot": "0x10",
+     "off": "0x40"
+    },
+    {
+     "type": "u64",
+     "slot": "0x10",
+     "off": "0x48"
+    },
+    {
+     "type": "u64",
+     "slot": "0x10",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDDAC",
+   "addr": {
+    "deserialize": "0x486290",
+    "serialize": "0x486340",
+    "handler": "0x478300"
+   }
+  },
+  {
+   "opcode": 558,
+   "opcode_hex": "0x022E",
+   "name": "StartCookingReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCB84",
+   "addr": {
+    "deserialize": "0x46F9C0",
+    "serialize": "0x46FA00",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 559,
+   "opcode_hex": "0x022F",
+   "name": "StartCookingReply",
+   "upper_name": "START_COOKING_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDDC8",
+   "addr": {
+    "deserialize": "0x4864F0",
+    "serialize": "0x486530",
+    "handler": "0x478400"
+   }
+  },
+  {
+   "opcode": 560,
+   "opcode_hex": "0x0230",
+   "name": "StartCookingNotify",
+   "upper_name": "START_COOKING_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDC08",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": "0x478590"
+   }
+  },
+  {
+   "opcode": 561,
+   "opcode_hex": "0x0231",
+   "name": "FinishCookingReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCBA0",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 562,
+   "opcode_hex": "0x0232",
+   "name": "FinishCookingNotify",
+   "upper_name": "FINISH_COOKING_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDDE4",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x478600"
+   }
+  },
+  {
+   "opcode": 565,
+   "opcode_hex": "0x0235",
+   "name": "FriendListReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BCBF4",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 566,
+   "opcode_hex": "0x0236",
+   "name": "FriendListReply",
+   "upper_name": "FRIEND_LIST_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4724844,
+      4725039
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "str8",
+       "slot": "0x8",
+       "off": null
+      },
+      {
+       "type": "i8",
+       "slot": "0x30",
+       "off": null
+      },
+      {
+       "type": "i8",
+       "slot": "0x30",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BDC24",
+   "addr": {
+    "deserialize": "0x4817B0",
+    "serialize": "0x481950",
+    "handler": "0x49AB50"
+   }
+  },
+  {
+   "opcode": 567,
+   "opcode_hex": "0x0237",
+   "name": "FriendshipReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCC10",
+   "addr": {
+    "deserialize": "0x470730",
+    "serialize": "0x470760",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 568,
+   "opcode_hex": "0x0238",
+   "name": "FriendshipReqNotify",
+   "upper_name": "FRIENDSHIP_REQ_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDC40",
+   "addr": {
+    "deserialize": "0x470730",
+    "serialize": "0x470760",
+    "handler": "0x49ACC0"
+   }
+  },
+  {
+   "opcode": 569,
+   "opcode_hex": "0x0239",
+   "name": "FriendshipPermitReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCC2C",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 571,
+   "opcode_hex": "0x023B",
+   "name": "AddFriendNotify",
+   "upper_name": "ADD_FRIEND_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0xc"
+    },
+    {
+     "type": "i8",
+     "slot": "0x30",
+     "off": "0x18"
+    },
+    {
+     "type": "i8",
+     "slot": "0x30",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDC5C",
+   "addr": {
+    "deserialize": "0x481E40",
+    "serialize": "0x481E90",
+    "handler": "0x49ADC0"
+   }
+  },
+  {
+   "opcode": 572,
+   "opcode_hex": "0x023C",
+   "name": "DeleteFriendReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCC48",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 573,
+   "opcode_hex": "0x023D",
+   "name": "DeleteFriendReply",
+   "upper_name": "DELETE_FRIEND_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDC78",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x49B090"
+   }
+  },
+  {
+   "opcode": 574,
+   "opcode_hex": "0x023E",
+   "name": "BlockFriendReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCC64",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 575,
+   "opcode_hex": "0x023F",
+   "name": "BlockFriendReply",
+   "upper_name": "BLOCK_FRIEND_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDC94",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x49B260"
+   }
+  },
+  {
+   "opcode": 576,
+   "opcode_hex": "0x0240",
+   "name": "WhisperFriendReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    },
+    {
+     "type": "i8",
+     "slot": "0x60",
+     "off": null
+    },
+    {
+     "type": "i8",
+     "slot": "0x60",
+     "off": null
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCC80",
+   "addr": {
+    "deserialize": "0x470E40",
+    "serialize": "0x470E80",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 577,
+   "opcode_hex": "0x0241",
+   "name": "WhisperFriendReply",
+   "upper_name": "WHISPER_FRIEND_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDCB0",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x49B360"
+   }
+  },
+  {
+   "opcode": 578,
+   "opcode_hex": "0x0242",
+   "name": "WhisperFriendNotify",
+   "upper_name": "WHISPER_FRIEND_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x4"
+    },
+    {
+     "type": "i8",
+     "slot": "0x30",
+     "off": "0x8"
+    },
+    {
+     "type": "i8",
+     "slot": "0x30",
+     "off": "0x9"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": "0xc"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDCCC",
+   "addr": {
+    "deserialize": "0x482430",
+    "serialize": "0x482480",
+    "handler": "0x49B3C0"
+   }
+  },
+  {
+   "opcode": 579,
+   "opcode_hex": "0x0243",
+   "name": "LoginFriendNotify",
+   "upper_name": "LOGIN_FRIEND_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDCE8",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": "0x49B6E0"
+   }
+  },
+  {
+   "opcode": 582,
+   "opcode_hex": "0x0246",
+   "name": "AppearanceNotify",
+   "upper_name": "APPEARANCE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x4"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x6"
+    },
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0xc"
+    },
+    {
+     "type": "f32",
+     "slot": "0x1c",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0xe"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0xf"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE068",
+   "addr": {
+    "deserialize": "0x48D320",
+    "serialize": "0x48D380",
+    "handler": "0x49B740"
+   },
+   "field_names": [
+    "i16 id",
+    "i16",
+    "i16",
+    "f32",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "client_effect": "Handler: NPC appear (dialog 0x2012148).",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 583,
+   "opcode_hex": "0x0247",
+   "name": "DisappearanceNotify",
+   "upper_name": "DISAPPEARANCE_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE084",
+   "addr": {
+    "deserialize": "0x46E740",
+    "serialize": "0x480660",
+    "handler": "0x49B870"
+   },
+   "field_names": [
+    "i16 id"
+   ],
+   "client_effect": "Handler: NPC disappear.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 584,
+   "opcode_hex": "0x0248",
+   "name": "UpdateMonsterHpReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BC794",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 587,
+   "opcode_hex": "0x024B",
+   "name": "CatalogListNotify",
+   "upper_name": "CATALOG_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "list": true,
+     "loop": [
+      4774863,
+      4774965
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "f32",
+       "slot": "0x1c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BE0A0",
+   "addr": {
+    "deserialize": "0x48DB90",
+    "serialize": "0x48DC40",
+    "handler": "0x49BA90"
+   },
+   "field_names": [
+    "count",
+    "list[fish_id, f32, u32, u32]"
+   ],
+   "client_effect": "Handler catalog (fish encyclopedia: best size per fish).",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 588,
+   "opcode_hex": "0x024C",
+   "name": "CatalogUpdateReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    },
+    {
+     "type": "f32",
+     "slot": "0x4c",
+     "off": "0x8"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0xc"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x10"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCC9C",
+   "addr": {
+    "deserialize": "0x471040",
+    "serialize": "0x471090",
+    "handler": null
+   },
+   "field_names": [
+    "fish_id",
+    "f32 best",
+    "u32",
+    "u32",
+    "u8",
+    "u8"
+   ],
+   "client_effect": "CatalogUpdateReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 589,
+   "opcode_hex": "0x024D",
+   "name": "CatalogUpdateReply",
+   "upper_name": "CATALOG_UPDATE_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE0BC",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x49BB80"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler: catalog reward (new species) -> UI 0x2082109 + item.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 592,
+   "opcode_hex": "0x0250",
+   "name": "CashRefreshReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BCD44",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 593,
+   "opcode_hex": "0x0251",
+   "name": "CashRefreshReply",
+   "upper_name": "CASH_REFRESH_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE164",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x474200"
+   }
+  },
+  {
+   "opcode": 594,
+   "opcode_hex": "0x0252",
+   "name": "CashItemBuyReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCD60",
+   "addr": {
+    "deserialize": "0x476170",
+    "serialize": "0x4761A0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 595,
+   "opcode_hex": "0x0253",
+   "name": "CashItemBuyReply",
+   "upper_name": "CASHITEM_BUY_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x28"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x29"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x10"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x14"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x18"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1e"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x20"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x22"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE180",
+   "addr": {
+    "deserialize": "0x48ED00",
+    "serialize": "0x48EDB0",
+    "handler": "0x474300"
+   }
+  },
+  {
+   "opcode": 596,
+   "opcode_hex": "0x0254",
+   "name": "CashChargeInfoReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BCCD4",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 597,
+   "opcode_hex": "0x0255",
+   "name": "CashChargeInfoReply",
+   "upper_name": "CASH_CHARGEINFO_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE19C",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": "0x474160"
+   }
+  },
+  {
+   "opcode": 598,
+   "opcode_hex": "0x0256",
+   "name": "CashRefreshGameClientReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [],
+   "vtable": "0x5BCD7C",
+   "addr": {
+    "deserialize": "0x57FED0",
+    "serialize": "0x57FED0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 599,
+   "opcode_hex": "0x0257",
+   "name": "CashRefreshGameClientReply",
+   "upper_name": "CASH_REFRESH_GAMECLIENT_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE1B8",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x474580"
+   }
+  },
+  {
+   "opcode": 600,
+   "opcode_hex": "0x0258",
+   "name": "CashItemBuyGameClientReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCD98",
+   "addr": {
+    "deserialize": "0x46BB00",
+    "serialize": "0x46BB30",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 601,
+   "opcode_hex": "0x0259",
+   "name": "CashItemBuyGameClientReply",
+   "upper_name": "CASHITEM_BUY_GAMECLIENT_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x5"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE1D4",
+   "addr": {
+    "deserialize": "0x48F250",
+    "serialize": "0x48F290",
+    "handler": "0x4746C0"
+   }
+  },
+  {
+   "opcode": 604,
+   "opcode_hex": "0x025C",
+   "name": "QuestListNotify",
+   "upper_name": "QUEST_LIST_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "list": true,
+     "loop": [
+      4776155,
+      4776242
+     ],
+     "record": [
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BE0D8",
+   "addr": {
+    "deserialize": "0x48E0A0",
+    "serialize": "0x48E140",
+    "handler": "0x49BED0"
+   },
+   "field_names": [
+    "count",
+    "quests[id,u32,u32]"
+   ],
+   "client_effect": "Handler loads the quest status table (QUESTDATA.TXT supplies definitions).",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 605,
+   "opcode_hex": "0x025D",
+   "name": "StartQuestReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCCF0",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   },
+   "field_names": [
+    "quest_id"
+   ],
+   "client_effect": "StartQuestReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 606,
+   "opcode_hex": "0x025E",
+   "name": "StartQuestReply",
+   "upper_name": "QUEST_START_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE0F4",
+   "addr": {
+    "deserialize": "0x48E3D0",
+    "serialize": "0x48E400",
+    "handler": "0x49BFF0"
+   }
+  },
+  {
+   "opcode": 607,
+   "opcode_hex": "0x025F",
+   "name": "FinishQuestReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": null
+    },
+    {
+     "list": true,
+     "loop": [
+      4659772,
+      4659804
+     ],
+     "record": [
+      {
+       "type": "u8",
+       "slot": "0x5c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x5c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BCD0C",
+   "addr": {
+    "deserialize": "0x471940",
+    "serialize": "0x4719E0",
+    "handler": null
+   },
+   "field_names": [
+    "quest_id",
+    "count",
+    "list[u8,u8]"
+   ],
+   "client_effect": "FinishQuestReq.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 608,
+   "opcode_hex": "0x0260",
+   "name": "FinishQuestReply",
+   "upper_name": "QUEST_FINISH_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x8"
+    },
+    {
+     "list": true,
+     "loop": [
+      4777534,
+      4777726
+     ],
+     "record": [
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "i32",
+       "slot": "0x14",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u32",
+       "slot": "0x20",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u16",
+       "slot": "0x28",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      },
+      {
+       "type": "u8",
+       "slot": "0x2c",
+       "off": null
+      }
+     ]
+    }
+   ],
+   "vtable": "0x5BE110",
+   "addr": {
+    "deserialize": "0x48E5F0",
+    "serialize": "0x48E710",
+    "handler": "0x49C140"
+   },
+   "field_names": [
+    "status",
+    "u32",
+    "list[reward items...]"
+   ],
+   "client_effect": "Handler (274 lines): quest reward items (REWARDATA.TXT: money 10000-50000 Ping, exp, bait, cooking items).",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 609,
+   "opcode_hex": "0x0261",
+   "name": "FailQuestReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u32",
+     "slot": "0x50",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCD28",
+   "addr": {
+    "deserialize": "0x46F2D0",
+    "serialize": "0x46F2F0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 610,
+   "opcode_hex": "0x0262",
+   "name": "FailQuestReply",
+   "upper_name": "QUEST_FAIL_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE12C",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x49C580"
+   }
+  },
+  {
+   "opcode": 617,
+   "opcode_hex": "0x0269",
+   "name": "CharNameCheckReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCDB4",
+   "addr": {
+    "deserialize": "0x4725B0",
+    "serialize": "0x4725D0",
+    "handler": null
+   },
+   "field_names": [
+    "name"
+   ],
+   "client_effect": "CharNameCheckReq from create dialog name check.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 618,
+   "opcode_hex": "0x026A",
+   "name": "CharNameCheckReply",
+   "upper_name": "CHAR_CHANGENAME_CHECK_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDEE0",
+   "addr": {
+    "deserialize": "0x493920",
+    "serialize": "0x481FE0",
+    "handler": "0x479B70"
+   },
+   "field_names": [
+    "status"
+   ],
+   "client_effect": "Handler.",
+   "core": "optional",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 619,
+   "opcode_hex": "0x026B",
+   "name": "CharChangeNameReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "str8",
+     "slot": "0x38",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCDD0",
+   "addr": {
+    "deserialize": "0x4728E0",
+    "serialize": "0x472910",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 620,
+   "opcode_hex": "0x026C",
+   "name": "CharChangeNameReply",
+   "upper_name": "CHAR_CHANGENAME_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "str8",
+     "slot": "0x8",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDEFC",
+   "addr": {
+    "deserialize": "0x48A100",
+    "serialize": "0x48A130",
+    "handler": "0x479D20"
+   }
+  },
+  {
+   "opcode": 623,
+   "opcode_hex": "0x026F",
+   "name": "AhnHSMakeReq",
+   "upper_name": "AHN_HS_MAKE_REQ",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x24",
+     "off": "0x4"
+    },
+    {
+     "type": "raw_bytes",
+     "slot": "0x0",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BE148",
+   "addr": {
+    "deserialize": "0x472AB0",
+    "serialize": "0x472AF0",
+    "handler": "0x49C6B0"
+   },
+   "field_names": [
+    "i16",
+    "raw"
+   ],
+   "client_effect": "HackShield (AhnLab) challenge/response. Drop.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 624,
+   "opcode_hex": "0x0270",
+   "name": "AhnHSMakeRep",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i16",
+     "slot": "0x54",
+     "off": null
+    },
+    {
+     "type": "raw_bytes",
+     "slot": "0x0",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCDEC",
+   "addr": {
+    "deserialize": "0x472AB0",
+    "serialize": "0x472AF0",
+    "handler": null
+   },
+   "field_names": [
+    "i16",
+    "raw"
+   ],
+   "client_effect": "HackShield response. Drop.",
+   "core": "skip",
+   "evidence": "proven"
+  },
+  {
+   "opcode": 627,
+   "opcode_hex": "0x0273",
+   "name": "LuckyBoxUsedStartReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x8"
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    },
+    {
+     "type": "u8",
+     "slot": "0x5c",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BCE08",
+   "addr": {
+    "deserialize": "0x472C80",
+    "serialize": "0x472CC0",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 628,
+   "opcode_hex": "0x0274",
+   "name": "LuckyBoxUsedStartReply",
+   "upper_name": "LUCKYBOX_USED_START_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDF34",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x47A1F0"
+   }
+  },
+  {
+   "opcode": 629,
+   "opcode_hex": "0x0275",
+   "name": "LuckyBoxUsedStartNotify",
+   "upper_name": "LUCKYBOX_USED_START_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDF50",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": "0x47A4F0"
+   }
+  },
+  {
+   "opcode": 630,
+   "opcode_hex": "0x0276",
+   "name": "LuckyBoxUsedFinishReq",
+   "upper_name": null,
+   "direction": "C->S",
+   "fields": [
+    {
+     "type": "i32",
+     "slot": "0x44",
+     "off": "0x4"
+    }
+   ],
+   "vtable": "0x5BCE24",
+   "addr": {
+    "deserialize": "0x46F820",
+    "serialize": "0x46F840",
+    "handler": null
+   }
+  },
+  {
+   "opcode": 631,
+   "opcode_hex": "0x0277",
+   "name": "LuckyBoxUsedFinishReply",
+   "upper_name": "LUCKYBOX_USED_FINISH_REPLY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x24"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x25"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0x8"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": "0xc"
+    },
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x10"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": "0x14"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x18"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1a"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1c"
+    },
+    {
+     "type": "u16",
+     "slot": "0x28",
+     "off": "0x1e"
+    },
+    {
+     "type": "u32",
+     "slot": "0x20",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDF6C",
+   "addr": {
+    "deserialize": "0x48A6A0",
+    "serialize": "0x48A740",
+    "handler": "0x47A650"
+   }
+  },
+  {
+   "opcode": 632,
+   "opcode_hex": "0x0278",
+   "name": "LuckyBoxUsedFinishNotify",
+   "upper_name": "LUCKYBOX_USED_FINISH_NOTIFY",
+   "direction": "S->C",
+   "fields": [
+    {
+     "type": "u8",
+     "slot": "0x2c",
+     "off": "0x4"
+    },
+    {
+     "type": "i32",
+     "slot": "0x14",
+     "off": null
+    }
+   ],
+   "vtable": "0x5BDF88",
+   "addr": {
+    "deserialize": "0x481370",
+    "serialize": "0x4813A0",
+    "handler": "0x47AA40"
+   }
+  }
+ ]
+}

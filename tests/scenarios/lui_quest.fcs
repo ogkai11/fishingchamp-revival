@@ -1,0 +1,162 @@
+# LUI: the quest windows of Quest.mpd round-tripping through the world (L2's rules), on The
+# Sanctuary with tests/scenarios/lui_rules.py's lui_quest.json (clock 12:00, spawn (26, 13) below the
+# quest NPC, the Sanctuary pool = Pale Chub only so quest 1 "Getting Started!" can be finished):
+#   pick the quest NPC N002_Quest: far -> walk to it, near -> talk -> the
+#   offered list (FLCQuestList 0x2083500) + portrait; a row -> the offer (FLCQuestFrame mode 1);
+#   Accept (0x11, StartQuestReq) -> in progress; the HUD Quest button -> the
+#   progress (mode 2, speech type 2, Give up on); Give up (0x13, FailQuestReq); talk + accept again;
+#   three catches (W4's headless `front fish`); the HUD Quest button -> mode 3 but Complete off
+#   (the HUD hides it), again -> hidden; the quest NPC (headless talk, the avatar sits) -> mode 3
+#   with Complete; Complete (0x14, FinishQuestReply 1) -> 10,000 ping + grade exp, the quest done.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Questor
+waitmsg CharCreateNotify 60
+front select Questor
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg QuestListNotify 60
+wait 30
+expect world /client/quest/available == 1
+expect world /client/quest/current == 0
+shot zone
+wait 1
+# ---- the quest NPC: a click from afar walks there, the next click talks
+pick npc
+wait 2
+expect world /avatar/lui/last_pick == "quest npc (walk)"
+waitmsg MoveReq 10
+wait 240
+expect fsm 0
+pick npc
+wait 3
+expect world /avatar/lui/talks == 1
+expect ui FLCQuestList visible
+expect ui FLCPelikan visible
+shot quest_list
+wait 1
+# ---- the offer: row 0 of the list box (558, 203; rows of 35 px)
+click 700 220
+wait 3
+expect ui FLCQuestFrame visible
+expect world /lui/quest/mode == 1
+expect world /lui/quest/speech_lines > 0
+shot quest_offer
+wait 1
+# ---- Accept (StartQuestReq)
+ui click FLCQuestFrame/17
+waitmsg StartQuestReply 60
+wait 3
+expect world /client/quest/start_status == 1
+expect world /client/quest/current == 1
+expect world /quests/active == 1
+shot quest_accepted
+wait 1
+ui click FLCQuestFrame/16
+wait 3
+expect ui FLCQuestFrame hidden
+# ---- the HUD Quest button: the progress, Complete off (nothing caught yet)
+ui click FlCMainPannelBottom/24
+wait 3
+expect ui FLCQuestFrame visible
+expect world /lui/quest/mode == 2
+expect world /lui/quest/speech_type == 2
+expect ui FLCQuestFrame/19 visible
+expect ui FLCQuestFrame/20 hidden
+shot quest_progress
+wait 1
+# ---- Give up (FailQuestReq): the quest is offered again
+ui click FLCQuestFrame/19
+waitmsg FailQuestReply 60
+wait 3
+expect world /client/quest/fail_status == 1
+expect world /client/quest/current == 0
+expect world /client/quest/available == 1
+expect world /char/quests/0/abandoned == 1
+expect ui FLCQuestFrame hidden
+# ---- talk again, accept again
+pick npc
+wait 3
+expect ui FLCQuestList visible
+click 700 220
+wait 3
+ui click FLCQuestFrame/17
+waitmsg StartQuestReply 60
+wait 3
+expect world /client/quest/current == 1
+ui click FLCQuestFrame/16
+wait 3
+# ---- three Pale Chubs (W4's headless fishing; the avatar sits on the reply)
+front fish sit 0
+waitmsg TakeChairReply 60
+wait 30
+front fish ready
+waitmsg FishingReadyNotify 60
+front fish cast 44.5 73.4 2.4
+waitmsg ThrowCorkReply 60
+waitmsg BiteFishNotify 1500
+front fish strike 1
+waitmsg StrikeFishReply 60
+front fish finish 1 100
+waitmsg FightingFinishReply 60
+wait 30
+front fish ready
+waitmsg FishingReadyNotify 60
+front fish cast 44.5 73.4 2.4
+waitmsg ThrowCorkReply 60
+waitmsg BiteFishNotify 1500
+front fish strike 1
+waitmsg StrikeFishReply 60
+front fish finish 1 100
+waitmsg FightingFinishReply 60
+wait 30
+front fish ready
+waitmsg FishingReadyNotify 60
+front fish cast 44.5 73.4 2.4
+waitmsg ThrowCorkReply 60
+waitmsg BiteFishNotify 1500
+front fish strike 1
+waitmsg StrikeFishReply 60
+front fish finish 1 100
+waitmsg FightingFinishReply 60
+wait 30
+expect world /char/keepnet/count == 3
+expect world /quests/list/0/complete == true
+# ---- the HUD Quest button: all requests met (mode 3), but the HUD path hides Complete; a second
+# press hides the panel (finds it)
+ui click FlCMainPannelBottom/24
+wait 3
+expect world /lui/quest/mode == 3
+expect ui FLCQuestFrame/20 hidden
+expect ui FLCQuestFrame/19 visible
+shot quest_complete_hud
+wait 1
+ui click FlCMainPannelBottom/24
+wait 3
+expect ui FLCQuestFrame hidden
+# ---- the quest NPC (headless, the avatar is seated): mode 3 with Complete
+front lui quest talk
+wait 3
+expect world /lui/quest/mode == 3
+expect ui FLCQuestFrame/20 visible
+expect ui FLCPelikan visible
+shot quest_complete
+wait 1
+# ---- Complete (FinishQuestReq): the reward
+ui click FLCQuestFrame/20
+waitmsg FinishQuestReply 60
+waitmsg UpdateGoldNotify 60
+wait 5
+expect world /client/quest/finish_status == 1
+expect world /client/quest/current == 0
+expect world /client/gold == 11000
+expect world /char/keepnet/count == 0
+expect world /char/quests/0/state == "done"
+expect ui FLCQuestFrame hidden
+shot quest_rewarded
+wait 1
+quit

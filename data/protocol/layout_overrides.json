@@ -1,0 +1,145 @@
+{
+ "_about": [
+  "W1 corrections on top of messages.json (our RE output, never game data).",
+  "messages.json lists each message as one flat field list. That is exact for 205 of the 225 messages.",
+  "The 20 messages below have conditional parts, fixed-count loops, a nested body or a raw byte block,",
+  "which a flat list cannot express. Each entry replaces the flat list with a layout written in the",
+  "layout language of tools/gen_messages.py and cites the original deserialize/serialize code.",
+  "Every entry is also recorded in docs/assumptions.md (section W1) and checked against the",
+  "original code.",
+  "Layout language: tokens separated by spaces.",
+  "  <type>[:name][@off]   type = u8 i8 u16 i16 u32 i32 f32 u64 str8; off = byte offset in the original object",
+  "  raw16<N[:name]       u16 length + that many bytes; the original reader skips the bytes when length >= N",
+  "  [[N][:name] ... ]    list of records: no N = u32 count prefix (count = list size); N = fixed count, no prefix",
+  "  ?<field>==<v>{ ... } / ?<field>!=<v>{ ... }:{ ... }   condition on an earlier scalar of the same message",
+  "  ?rem{ <u8 flag> ... }  optional tail: written when the first field (a flag) == 1, read when bytes remain",
+  "flat_matches_catalog: true when flattening this layout (all branches, in text order) gives the catalog's",
+  "type list unchanged, i.e. only the structure was missing, not a type."
+ ],
+ "messages": {
+  "0x00DA": {
+   "name": "FightingFinishReply",
+   "layout": "u8:status@0x4 ?status==1{ u32:at_0c@0xc f32:at_10@0x10 u32:at_14@0x14 u32:at_18@0x18 u8:at_1c@0x1c u8:at_1d@0x1d u8:has_item@0x40 ?has_item!=0{ i32:item_serial@0x38 i32:item_key@0x3c u16:item_stat_a@0x48 u16:item_stat_b@0x4a u16:item_stat_c@0x4c u16:item_stat_d@0x4e u32:item_durability@0x50 u8:item_container@0x54 u8:item_slot@0x55 } }",
+   "evidence": "deser / ser: everything after status only when status==1; the item block only when (else the reader zeroes)",
+   "flat_matches_catalog": true
+  },
+  "0x013A": {
+   "name": "ItemUseReply",
+   "layout": "u8:status@0x4 ?status==1{ u8:kind@0x5 i32:value@0x8 i32:value2@0xc }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x014A": {
+   "name": "ItemDivideReply",
+   "layout": "u8:status@0x4 ?status==1{ u8:a_container@0x24 u8:a_slot@0x25 i32:a_serial@0x8 i32:a_item_key@0xc u8:a_count@0x10 u16:a_stat_a@0x18 u16:a_stat_b@0x1a u16:a_stat_c@0x1c u16:a_stat_d@0x1e u8:b_container@0x44 u8:b_slot@0x45 i32:b_serial@0x28 i32:b_item_key@0x2c u8:b_count@0x30 u16:b_stat_a@0x38 u16:b_stat_b@0x3a u16:b_stat_c@0x3c u16:b_stat_d@0x3e }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x014B": {
+   "name": "ItemRecoveryNotify",
+   "layout": "u8:status@0x4 ?status==1{ u8:container@0x24 u8:slot@0x25 i32:serial@0x8 i32:item_key@0xc u8:count@0x10 u32:param_c@0x14 u16:stat_a@0x18 u16:stat_b@0x1a u16:stat_c@0x1c u16:stat_d@0x1e u32:durability@0x20 }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x0167": {
+   "name": "AquaStatusReply",
+   "layout": "u8:status@0x4 ?status==1{ [:fish u32:uid u32:fish_id f32:length_cm u32:caught_time u32:value u8:category u8:slot f32:f18 f32:f1c u32:u20 f32:f24 u8:u28 u8:u29 u32:u2c ] f32:at_10@0x10 }",
+   "evidence": "deser / ser: when status==1 the reader calls Deserialize of the embedded object at +8 (deser: u32 count + records), then reads f32. messages.json lists this nested call as one 'u64 slot 0x10' field: wrong (CATALOG ERROR, see docs/assumptions.md)",
+   "flat_matches_catalog": false
+  },
+  "0x0171": {
+   "name": "AquaRankingListReply",
+   "layout": "[5:top_a u32:id u32:owner i32:i0c i32:i10 str8:name str8:owner_name i32:score ] [5:top_b u32:id u32:owner i32:i0c i32:i10 str8:name str8:owner_name i32:score ] [12:ranks u32:id u32:owner i32:i0c i32:i10 str8:name str8:owner_name i32:score ] i8:current_index@0x4d4",
+   "evidence": "deser / ser: three FIXED-count loops (5, 5, 12 records of 0x38 bytes) with no count field on the wire, then i8. messages.json shows three lists without saying they are fixed-count (CATALOG GAP)",
+   "flat_matches_catalog": true
+  },
+  "0x01C4": {
+   "name": "EventRegistReply",
+   "layout": "u8:status@0x4 ?status==1{ i32:at_08@0x8 i32:at_0c@0xc u8:at_10@0x10 u32:at_20@0x20 u8:at_24@0x24 u8:at_25@0x25 }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x01F9": {
+   "name": "OfferItemReq",
+   "layout": "u8:at_04@0x4 u8:is_gold@0x5 ?is_gold==0{ i32:item_serial@0x8 u8:container@0xc u8:slot@0xd }:{ u8:at_08@0x8 i32:amount@0xc }",
+   "evidence": "ser / deser: +5 == 0 -> i32 +8, u8, u8; else u8 +8, i32",
+   "flat_matches_catalog": true
+  },
+  "0x01FA": {
+   "name": "OfferItemReply",
+   "layout": "u8:status@0x4 ?status==1{ u8:at_05@0x5 u8:at_06@0x6 u8:at_07@0x7 }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x01FB": {
+   "name": "OfferItemNotify",
+   "layout": "u8:at_04@0x4 u8:is_gold@0x5 ?is_gold==0{ ?at_04==0{ i32:item_serial@0x8 i32:item_key@0xc u8:count@0x10 u16:stat_a@0x12 u16:stat_b@0x14 u16:stat_c@0x16 u16:stat_d@0x18 u32:param_c@0x1c u32:durability@0x20 } u8:at_06@0x6 }:{ u8:at_08@0x8 i32:amount@0xc }",
+   "evidence": "deser / ser: +5 != 0 -> u8 +8, i32; else if +4 == 0 -> 9 item fields then u8 +6; else u8 +6. messages.json flattens all three branches into one list of 15 fields (CATALOG ERROR: a reader of that list would desync)",
+   "flat_matches_catalog": false,
+   "reader_layout": "u8:at_04 u8:is_gold ?is_gold!=0{ u8:at_08 i32:amount }:{ ?at_04==0{ i32:item_serial i32:item_key u8:count u16:stat_a u16:stat_b u16:stat_c u16:stat_d u32:param_c u32:durability u8:at_06 }:{ u8:at_06 } }",
+   "branch_order_note": "written in the serializer's order (+5 == 0 first, u8 +6 shared by both inner branches); the reader tests +5 != 0 first and repeats u8 +6 in both inner branches: the same bytes for every input"
+  },
+  "0x01FD": {
+   "name": "AgreementNotify",
+   "layout": "u8:status@0x4 ?status==1{ i32:at_08@0x8 u8:at_0c@0xc }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x01FF": {
+   "name": "ConfirmNotify",
+   "layout": "u8:status@0x4 ?status==1{ i32:at_08@0x8 u8:at_0c@0xc }",
+   "evidence": "deser / ser (same functions as AgreementNotify)",
+   "flat_matches_catalog": true
+  },
+  "0x022B": {
+   "name": "CollectBaitFinishReply",
+   "layout": "i32:at_04@0x4 i32:at_08@0x8 u8:at_0c@0xc u8:at_20@0x20 u8:at_21@0x21 ?rem{ u8:has_extra@0x24 u64:x28@0x28 u64:x30@0x30 u64:x38@0x38 u64:x40@0x40 u64:x48@0x48 u64:x50@0x50 }",
+   "evidence": "ser writes u8 1 + six 8-byte values only when. deser tests BEFORE reading it; the object comes fresh from Create (operator new, no init), so the original reader depends on heap garbage. ASSUMPTION A-W1-05: we read the tail only when bytes remain; the world service should not send it",
+   "flat_matches_catalog": true
+  },
+  "0x022F": {
+   "name": "StartCookingReply",
+   "layout": "u8:status@0x4 ?status==1{ u8:at_05@0x5 u32:at_08@0x8 }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x023B": {
+   "name": "AddFriendNotify",
+   "layout": "u8:status@0x4 ?status==1{ u32:friend_id@0x8 str8:name@0xc i8:at_18@0x18 i8:at_19@0x19 }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x0253": {
+   "name": "CashItemBuyReply",
+   "layout": "u8:status@0x4 ?status==1{ i32:at_08@0x8 u8:container@0x28 u8:slot@0x29 i32:serial@0xc i32:item_key@0x10 u8:count@0x14 u32:param_c@0x18 u16:stat_a@0x1c u16:stat_b@0x1e u16:stat_c@0x20 u16:stat_d@0x22 u32:durability@0x24 }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x0259": {
+   "name": "CashItemBuyGameClientReply",
+   "layout": "u8:at_04@0x4 u8:status@0x5 ?status==1{ i32:at_08@0x8 }",
+   "evidence": "deser / ser",
+   "flat_matches_catalog": true
+  },
+  "0x026F": {
+   "name": "AhnHSMakeReq",
+   "layout": "raw16<200:data@0x4",
+   "evidence": "deser: u16 length (+4), then the bytes (+6) only when length < 200; ser writes u16 + bytes. Anti-cheat (HackShield): kept for byte parity only",
+   "flat_matches_catalog": false,
+   "flat_note": "catalog: i16, raw_bytes (same bytes; the length is unsigned and drives the byte count)"
+  },
+  "0x0270": {
+   "name": "AhnHSMakeRep",
+   "layout": "raw16<200:data@0x4",
+   "evidence": "same functions as AhnHSMakeReq",
+   "flat_matches_catalog": false,
+   "flat_note": "catalog: i16, raw_bytes"
+  },
+  "0x0277": {
+   "name": "LuckyBoxUsedFinishReply",
+   "layout": "u8:status@0x4 ?status!=0{ u8:container@0x24 u8:slot@0x25 i32:serial@0x8 i32:item_key@0xc u8:count@0x10 u32:param_c@0x14 u16:stat_a@0x18 u16:stat_b@0x1a u16:stat_c@0x1c u16:stat_d@0x1e u32:durability@0x20 }",
+   "evidence": "deser / ser (condition is != 0, not == 1)",
+   "flat_matches_catalog": true
+  }
+ }
+}

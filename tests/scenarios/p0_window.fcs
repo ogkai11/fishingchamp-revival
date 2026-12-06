@@ -1,0 +1,5 @@
+# P0: open the 1024x768 window, let a few frames run, capture the cleared
+# back buffer, and quit with exit code 0.
+wait 3
+shot p0_clear
+quit

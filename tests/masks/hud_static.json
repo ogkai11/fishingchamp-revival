@@ -1,0 +1,12 @@
+{
+  "comment": "HUD (state 7) vs fc_dump's CPU composite of GameInUI.mpd. The composite draws EVERY panel at its file position, so only the regions where the HUD shows the same static images are compared ('only'): the bottom bar's left part (MENU, Quest, Friend, F1/F2, chat edit frame), the shop/equip/net buttons, the HELP button and the minimap frame's fish head. Left out on purpose: the clock (shown at 556,734 by 0x50A050, the file says 561,732), STAND UP (disabled while standing, 0x4C4EF0), the chat tab bar and its buttons (moved 1 px down by 0x4C3AC0 and the General tab pushed), the player box and the minimap (other panels overlap them in the composite), all text.",
+  "only": [
+    {"x": 0, "y": 682, "w": 440, "h": 86, "why": "bottom bar, left: basic back, MENU, Quest, Friend, F1/F2, edit frame"},
+    {"x": 670, "y": 708, "w": 354, "h": 60, "why": "Ping Shop, Cash Shop, EQUIP, NET (above y=708 the composite has the coupon window)"},
+    {"x": 996, "y": 313, "w": 28, "h": 95, "why": "HELP button (x<996: a character-info icon overlaps in the composite)"},
+    {"x": 839, "y": 149, "w": 72, "h": 23, "why": "minimap frame, fish head (x>=913: the cork window frame overlaps in the composite)"}
+  ],
+  "rects": [
+    {"x": 12, "y": 693, "w": 24, "h": 14, "why": "chat edit box: the composite draws its caret mark"}
+  ]
+}

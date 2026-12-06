@@ -1,0 +1,151 @@
+# FIX6 (user issue 5: "my superpower bar never fills; the fish's bar fills but does nothing"):
+# the user gee (FlCFightingContol), the critical hit ('1') and the
+# fish skill (fish gee 100), all with REAL key input on Pangaea seat 0 at 12:00 with the
+# keyboard reel and the shipped fight rules (G4a's rules copy: bite at 12 s, line HP 1000).
+#   S2 -> real cast -> bite -> Space strike -> S6 (as g4b_catch, scheme 0)
+#   14 x: wait for a new pull pattern, then press Space while the yellow ring is at 85..100 % of
+#     its shrink (FlCFightingCombo: COOL / GOOD, combo + 1, -> a spark that
+#     reaches the user gee gauge after 1 s: /+3 gee)
+#   '1' with 25..50 gee: tier 0, the gee is spent, focus power * 2 off the fish distance, the
+#     damage digits F_CRI_NUM100-* (EFFECT 0x10..0x12), the fish face's hurt mood 7
+#   no input until the fish gee (2.857 / s) reaches 100: the fish skill (flee / recover / resist)
+#     runs its duration, the gee stays still meanwhile and grows again after it.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+move 500 300
+wait 150
+move 587 300
+wait 2
+click 587 300                 # cast
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+waitmsg BiteFishNotify 1200
+waitworld 600 /avatar/anim == 15
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap             # the strike
+waitmsg StrikeFishReply 60
+waitmsg FightingStartTrade 120
+waitworld 300 /avatar/fight/running == true
+wait 40
+expect fsm 6
+expect world /avatar/fight/scheme == 0
+expect world /avatar/fight/user_gee == 0
+expect world /avatar/fight/fish_gee < 10
+waitworld 600 /avatar/fight/progress < 0.5     # combo 1: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+expect world /avatar/fight/combo_count == 1
+expect world /avatar/fight/bad == 0
+shot combo_first
+wait 70
+expect world /avatar/fight/sparks_arrived == 1
+expect world /avatar/fight/user_gee == 2
+waitworld 600 /avatar/fight/progress < 0.5     # combo 2: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 3: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 4: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 5: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 6: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 7: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 8: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 9: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 10: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 11: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 12: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 13: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+waitworld 600 /avatar/fight/progress < 0.5     # combo 14: a new pattern
+waitworld 600 /avatar/fight/progress >= 0.85
+key DIK_SPACE tap
+wait 3
+wait 70                       # the last spark arrives
+expect world /avatar/fight/bad == 0
+expect world /avatar/fight/combos == 14
+expect world /avatar/fight/combo_count == 14
+expect world /avatar/fight/sparks_arrived == 14
+expect world /avatar/fight/user_gee == 41   # 5 x 2 + 5 x 3 + 4 x 4
+shot gee_full
+key DIK_1 tap                 # the critical hit
+wait 3
+expect world /avatar/fight/criticals == 1
+expect world /avatar/fight/critical_tier == 0
+expect world /avatar/fight/critical_damage > 0
+expect world /avatar/fight/user_gee == 0
+expect world /avatar/fight/critical_on == 1
+expect world /avatar/fight/face_mood == 7
+shot critical
+wait 70
+expect world /avatar/fight/critical_on == 0
+expect world /avatar/fight/critical_active == 0
+key DIK_1 tap                 # no gee left: nothing (below 25)
+wait 3
+expect world /avatar/fight/criticals == 1
+waitworld 3600 /avatar/fight/fish_skills >= 1
+expect world /avatar/fight/fish_skill_used == 1
+expect world /avatar/fight/fish_skill_active == 1
+expect world /avatar/fight/fish_gee == 0
+expect world /avatar/fight/face_mood >= 4
+wait 2
+shot fish_skill
+wait 120
+expect world /avatar/fight/fish_gee < 20      # no 2.857 / s during the skill; only the
+                                               # 3.334 of a pattern without Space (has no check)
+waitworld 900 /avatar/fight/fish_skill_active == 0
+expect world /avatar/fight/fish_skill_used == 0
+expect world /avatar/fight/input_on == true
+expect world /avatar/fight/arrow_visible == 1
+waitworld 200 /avatar/fight/fish_gee > 0
+expect fsm 6
+quit

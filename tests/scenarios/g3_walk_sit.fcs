@@ -1,0 +1,70 @@
+# G3 acceptance on Pangaea (map 4), world clock fixed at 12:00 (the O1 captures' time): enter the
+# zone, walk by clicking the ground, sit on a chair, stand up again - through the real messages and
+# the W2/W3/W4 world.
+#
+#   ZoneJoinReply -> state 7: MainGame Init (LoadMap, avatar at the
+#     spawn point + terrain height, camera mode 0); `shot zone_enter` vs oracle_pangaea_enter.png
+#   left click on the ground: MainGame mouse -> pick (terrain ray)
+#     turn + MoveReq -> S1 walks at 3.191/s -> arrived (< 0.3):
+#     MoveCompleteReq -> S0; the world stores the position (/player/pos)
+#   `chair 0` clicks the seat the O1 run took (TakeChairReq 00): the chair pick
+#     walk to the chair -> TakeChairReq -> TakeChairReply 1 -> turn to the
+#     chair's +Z -> seated: camera mode 1, FishingCore S2 begin = FishingReadyReq;
+#     `shot seated` vs oracle_pangaea_seated.png
+#   Ctrl: RiseChairReq -> RiseChairNotify {object, seat} -> S0
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4                  # Map Select: Pangaea
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 3
+expect ui FlCErrMsgBoxOne_Common hidden   # hid state 4's "Character created." box
+wait 5
+expect world /avatar/ready == true
+expect world /avatar/map == 4
+expect fsm 0
+expect world /avatar/camera_mode == 0
+shot zone_enter               # vs RE/oracle/oracle_pangaea_enter.png
+click 640 440                 # the ground right of / below the avatar
+waitmsg MoveReq 10
+expect fsm 1
+expect world /avatar/moves == 1
+wait 120
+expect fsm 0
+expect world /avatar/sub == 0
+waitmsg MoveCompleteReq 10
+expect world /avatar/dist_to_click < 0.3
+expect world /player/pos/0 > 86.5
+expect world /player/pos/1 > 98.5
+shot walked
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+expect world /avatar/seated == true
+expect world /avatar/seat == 0
+expect world /avatar/camera_mode == 1
+expect world /fishing/seat == 0
+expect world /avatar/anim == 6       # CA001: the sit clip (S2 begin)
+wait 150
+expect world /avatar/anim == 7       # PB000: ready to cast (when CA001 stops)
+shot seated                   # vs RE/oracle/oracle_pangaea_seated.png
+key DIK_LCONTROL              # stand up
+waitmsg RiseChairReq 30
+waitmsg RiseChairNotify 30
+wait 2
+expect fsm 0
+expect world /avatar/seated == false
+expect world /avatar/camera_mode == 0
+wait 30
+shot risen
+quit

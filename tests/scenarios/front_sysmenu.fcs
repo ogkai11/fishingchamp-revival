@@ -1,0 +1,251 @@
+# FIX2 regression: the system menus and every way back, with real mouse clicks.
+#
+# User report (session 11:48): on the front screens the system menu did nothing (MAP-SELECT,
+# CHARACTER, GAME EXIT), and the select screen's "Back" sent CheckOutReq, which the world logged
+# as unhandled. Root cause: FlCMapSystemMenu (common.mpd, class 0x2089901) had no panel class:
+# its handler and its OnShow never ran.
+#
+# Menu buttons (shown = (45, 469); screen centres):
+#   1 MAP-SELECT (118,548)  2 AQUARIUM (271,546)  3 CHARACTER (145,600)  4 OPTION (128,668)
+#   5 GAME EXIT (273,669)   6 X (334,488)
+# OnShow disables 1, 2 and 3 in state 2 and 3 in state 4 (the original client shows
+# the same: oracle run fix2_sysmenu, o_menu2.png / o_menu4.png). A disabled button takes no click.
+#
+#   A  state 2: MENU -> disabled MAP-SELECT does nothing, X closes, OPTION -> L9's options page
+#      its X, GAME EXIT -> "Do you wish to end Fishing Champ?" -> Cancel
+#   B  state 4 (create screen): system button -> CHARACTER disabled (does nothing) -> MAP-SELECT
+#      -> CheckOutReq -> CheckOutReply (login reconnect) -> CheckInReply -> state 2
+#   C  Map Select again -> create "Tester" -> select screen
+#   D select screen: system button -> AQUARIUM (CharSelectReq, return state 5) ->
+#      state 5; aquarium menu (Escape) -> CHARACTER -> state 4
+#   E  select screen: system button -> MAP-SELECT -> state 2
+#   F select screen: "Back" (case 1, once-flag) -> state 2 (cleared again by
+#      LoginConnectedNotify, so it works every time)
+#   G in the zone: MENU -> CHARACTER-SELECT (ZoneExitReq -> ZoneExitReply)
+#      -> state 4
+#   H in the zone: MENU -> AQUARIUM (ZoneExitReq, state 5) -> aquarium menu ->
+#      MAP-SELECT -> state 2
+#   I  in the zone: MENU -> MAP-SELECT -> state 2
+#   J  select screen: system button -> GAME EXIT -> OK -> LogoutReq, state 8 (the app ends)
+
+# ---- A: state 2 (Map Select)
+waitstate 2 900
+waitmsg CheckInReply 900
+wait 30
+click 125 733                 # Map Select MENU (FlCServerFrame id 0x20)
+wait 2
+expect ui FlCMapSystemMenu visible
+expect ui FlCMapSystemMenu/1 disabled
+expect ui FlCMapSystemMenu/2 disabled
+expect ui FlCMapSystemMenu/3 disabled
+expect ui FlCMapSystemMenu/4 enabled
+expect ui FlCMapSystemMenu/5 enabled
+expect ui FlCMapSystemMenu/6 enabled
+move 1000 20
+wait 2
+shot menu_state2              # vs the original: only OPTION and GAME EXIT
+click 118 548                 # MAP-SELECT (disabled): nothing
+wait 2
+expect ui FlCMapSystemMenu visible
+expect state 2
+click 334 488                 # X: closes
+wait 2
+expect ui FlCMapSystemMenu hidden
+click 125 733
+wait 2
+click 128 668                 # OPTION: the menu closes, L9's options page opens
+wait 2
+expect ui FlCMapSystemMenu hidden
+expect ui FlCSoundOption visible
+ui click FlCSoundOption/6     # its X
+wait 2
+expect ui FlCSoundOption hidden
+click 125 733
+wait 2
+click 273 669                 # GAME EXIT
+wait 2
+expect ui FlCMapSystemMenu hidden
+expect ui FlCErrMsgBoxTwo_Common visible
+click 566 441                 # Cancel
+wait 2
+expect ui FlCErrMsgBoxTwo_Common hidden
+expect state 2
+
+# ---- B: state 4, create screen (no character yet)
+click 225 314                 # The Sanctuary
+waitstate 4 120
+wait 5
+expect ui FlCCharacterCreateChoice visible
+click 87 728                  # system button (CharCreate.mpd id 53)
+wait 2
+expect ui FlCMapSystemMenu visible
+expect ui FlCMapSystemMenu/1 enabled
+expect ui FlCMapSystemMenu/2 enabled
+expect ui FlCMapSystemMenu/3 disabled
+expect ui FlCMapSystemMenu/4 enabled
+expect ui FlCMapSystemMenu/5 enabled
+move 1000 20
+wait 2
+shot menu_state4              # vs the original: MAP-SELECT, AQUARIUM, OPTION, GAME EXIT
+click 145 600                 # CHARACTER (disabled in state 4): nothing
+wait 2
+expect ui FlCMapSystemMenu visible
+expect state 4
+click 128 668                 # OPTION from the create screen's menu
+wait 2
+expect ui FlCSoundOption visible
+ui click FlCSoundOption/6
+wait 2
+expect ui FlCSoundOption hidden
+click 87 728                  # the system button again
+wait 2
+expect ui FlCMapSystemMenu visible
+click 118 548                 # MAP-SELECT
+waitmsg CheckOutReq 30
+waitmsg CheckOutReply 30
+waitmsg LoginConnectedNotify 60
+waitmsg CheckInReply 60
+waitstate 2 60
+wait 5
+expect ui FlCServerFrame visible
+expect ui FlCMapSystemMenu hidden
+expect world /session/checked_in == true
+expect world /session/gs_logged_in == false
+shot back_to_mapselect
+
+# ---- C: Map Select works again; create "Tester"
+click 225 314
+waitstate 4 120
+wait 5
+click 167 247                 # Cory
+move 168 248
+click 411 582                 # Create Character
+move 412 583
+wait 2
+type Tester
+ui click FlCCharCreateFrame/1 # OK
+waitmsg CharCreateNotify 60
+ui click FlCErrMsgBoxOne_Common/2
+click 170 728                 # EXIT -> character select
+wait 2
+expect ui FlCCharacterChoice visible
+ui click FlCCharacterChoice/1 # slot 1: Tester
+waitmsg ZoneListReply 60
+expect world /client/selected_char == 0
+
+# ---- D: system menu AQUARIUM from the select screen, back with the aquarium menu's CHARACTER
+click 99 732                  # system button (CharSelect.mpd id 5)
+wait 2
+expect ui FlCMapSystemMenu visible
+expect ui FlCMapSystemMenu/3 disabled
+click 271 546                 # AQUARIUM
+waitmsg CharSelectReply 60
+waitstate 5 60
+waitmsg AquaStatusReply 120
+wait 10
+key DIK_ESCAPE                # the aquarium system menu (0x2089903)
+wait 2
+expect ui FlCAquaSystemMenu visible
+ui click FlCAquaSystemMenu/7  # CHARACTER (in state 5)
+waitstate 4 60
+wait 5
+expect ui FlCCharacterChoice visible
+
+# ---- E: system menu MAP-SELECT from the select screen
+click 99 732
+wait 2
+click 118 548
+waitmsg CheckOutReply 30
+waitstate 2 120
+wait 5
+expect ui FlCServerFrame visible
+
+# ---- F: "Back" on the select screen (the user's CheckOutReq)
+click 225 314
+waitstate 4 120
+waitmsg ZoneListReply 60
+wait 5
+click 499 732                 # Back (CharSelect.mpd id 1)
+waitmsg CheckOutReply 30
+waitstate 2 120
+wait 5
+expect ui FlCServerFrame visible
+
+# ---- G: in the zone, MENU -> CHARACTER-SELECT
+click 225 314
+waitstate 4 120
+waitmsg ZoneListReply 60
+ui click FlCZoneSelectFrame/2 # channel 1 = enter
+waitstate 7 120
+waitmsg UpdateGoldNotify 60
+wait 30
+ui click FlCMainPannelBottom/23   # MENU
+wait 2
+expect ui FlCGameSystemMenu visible
+ui click FlCGameSystemMenu/13     # CHARACTER-SELECT
+waitmsg ZoneExitReply 60
+waitstate 4 60
+wait 5
+expect ui FlCCharacterChoice visible
+expect world /session/in_zone == false
+expect world /client/selected_char == 0
+move 1000 20
+wait 30
+shot charselect_from_zone
+
+# ---- H: in the zone, MENU -> AQUARIUM, then the aquarium menu's MAP-SELECT
+ui click FlCCharacterChoice/1
+waitmsg ZoneListReply 60
+ui click FlCZoneSelectFrame/2
+waitstate 7 120
+waitmsg UpdateGoldNotify 60
+wait 30
+ui click FlCMainPannelBottom/23
+wait 2
+ui click FlCGameSystemMenu/12     # AQUARIUM
+waitstate 5 60
+waitmsg ZoneExitReply 60
+waitmsg AquaStatusReply 120
+wait 10
+expect state 5
+move 1000 20
+wait 30
+shot aquarium_from_zone
+key DIK_ESCAPE
+wait 2
+expect ui FlCAquaSystemMenu visible
+ui click FlCAquaSystemMenu/5      # MAP-SELECT (in state 5)
+waitmsg CheckOutReply 60
+waitstate 2 120
+wait 5
+expect ui FlCServerFrame visible
+
+# ---- I: in the zone, MENU -> MAP-SELECT
+click 225 314
+waitstate 4 120
+waitmsg ZoneListReply 60
+ui click FlCZoneSelectFrame/2
+waitstate 7 120
+waitmsg UpdateGoldNotify 60
+wait 30
+ui click FlCMainPannelBottom/23
+wait 2
+ui click FlCGameSystemMenu/11     # MAP-SELECT
+waitmsg CheckOutReply 60
+waitstate 2 120
+wait 5
+expect ui FlCServerFrame visible
+expect world /session/in_zone == false
+
+# ---- J: GAME EXIT from the select screen's system menu
+click 225 314
+waitstate 4 120
+waitmsg ZoneListReply 60
+wait 5
+click 99 732
+wait 2
+click 273 669                 # GAME EXIT
+wait 2
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2  # OK -> LogoutReq, state 8 (the app ends)
+expect state 8

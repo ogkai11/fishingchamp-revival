@@ -1,0 +1,53 @@
+# L2: quests in the real app through the real message flow. The headless `front quest ...`
+# actions do what the quest NPC, the quest list and Quest.mpd's buttons
+# do until the quest UI phase draws them.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitstate 4 60
+front create 1 Questor
+waitmsg CharCreateNotify 60
+front select Questor
+waitstate 7 60
+# QuestListNotify: the 12 QUESTDATA rows; on The Sanctuary at level 1 only quest 1
+# "Getting Started!" (3 Pale Chubs) is offered.
+waitmsg QuestListNotify 60
+expect world /client/quest/loaded == true
+expect world /client/quest/list_records == 12
+expect world /client/quest/available == 1
+expect world /client/quest/current == 0
+# Accept: NPC -> list row -> Accept (StartQuestReq).
+front quest accept 1
+waitmsg StartQuestReply 60
+expect world /client/quest/start_status == 1
+expect world /client/quest/current == 1
+expect world /client/quest/available == 0
+expect world /quests/active == 1
+expect world /quests/list/0/state == "active"
+expect world /quests/list/0/need/0 == 3
+expect world /quests/list/0/have/0 == 0
+# The panel's progress check: nothing caught yet, Complete stays disabled (mode 2).
+front quest open
+expect world /client/quest/panel_mode == 2
+expect world /client/quest/pending/0 == 1
+# Forcing Complete anyway: the world refuses (FinishQuestReply 11 INVALID_FISH_COUNT).
+front quest button 20
+waitmsg FinishQuestReply 60
+expect world /client/quest/finish_status == 11
+expect world /quests/active == 1
+# Give up (FailQuestReq): the quest is offered again.
+front quest giveup
+waitmsg FailQuestReply 60
+expect world /client/quest/fail_status == 1
+expect world /client/quest/current == 0
+expect world /client/quest/available == 1
+expect world /quests/active == 0
+expect world /char/quests/0/abandoned == 1
+# Accept again: saved in profile.json with the start time.
+front quest accept 1
+waitmsg StartQuestReply 60
+expect world /quests/active == 1
+expect world /char/quests/0/state == "active"
+wait 2
+quit

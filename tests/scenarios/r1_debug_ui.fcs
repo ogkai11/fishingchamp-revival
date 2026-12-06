@@ -1,0 +1,4 @@
+# R1: the --debug-ui developer overlay draws on top of the frame (WARP screenshot).
+wait 3
+shot r1_debug_ui
+quit

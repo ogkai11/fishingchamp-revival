@@ -1,0 +1,6 @@
+{
+  "$extends": "builtin",
+  "_about": "L11 test rules (an overlay on data/world_rules.json): the clock pinned to 12:00 like the oracle run (fc_worldd --time 12:00) and a fixed 12 s bite delay (as q1_rules.json) for tests/scenarios/l11_charinfo_album.fcs.",
+  "time": {"mode": "fixed", "hour": 12, "minute": 0},
+  "fishing": {"bite_delay_s": [12.0, 12.0], "fight": {"_note": "FIX5/FIX7 merge: this scenario tests the UI, not the fight; short test fights as q1_rules.json (mouse circles would lose against the keyboard-tuned shipped balance).", "turns_per_factor": 20.0}}
+}

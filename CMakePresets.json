@@ -1,0 +1,37 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "win64",
+      "displayName": "Windows x64 (MSVC 2022, Visual Studio generator)",
+      "description": "Multi-config build tree in build/win64. Works from Git Bash without a VS developer prompt.",
+      "generator": "Visual Studio 17 2022",
+      "architecture": { "value": "x64", "strategy": "set" },
+      "binaryDir": "${sourceDir}/build/win64",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "win64-debug", "configurePreset": "win64", "configuration": "Debug" },
+    { "name": "win64-release", "configurePreset": "win64", "configuration": "Release" }
+  ],
+  "testPresets": [
+    {
+      "name": "win64-debug",
+      "configurePreset": "win64",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    {
+      "name": "win64-release",
+      "configurePreset": "win64",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$extends": "builtin",
+  "_about": "Soak rules for --autoplay-fishing (Q1, A-Q1-04): the clock pinned to 14:00, bites after 8..14 s (the cast clip has ended), and no bait use or rod wear, so the bot can fish for hours without the equip and repair screens. Everything else is the built-in rules.",
+  "time": {"mode": "fixed", "hour": 14, "minute": 0},
+  "fishing": {"bite_delay_s": [8.0, 14.0], "consume_bait": false},
+  "items": {"rod_wear_per_catch": 0, "rod_wear_per_lost_fight": 0}
+}

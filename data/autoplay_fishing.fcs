@@ -1,0 +1,108 @@
+# The --autoplay-fishing soak bot (Q1): the fishing scenario in a loop, real inputs only.
+# Built into FishingChamp.exe (fl_main/CMakeLists.txt embeds this file). It expects an EMPTY
+# profile (it creates the character) and runs until --autoplay-minutes have passed (the main loop
+# ends the run; the `repeat 0` below never finishes by itself). Timeouts are frame counts and the
+# soak runs on hardware at the display's rate, so they are generous. Frame-rate independent
+# checks (waitworld / waitmsg / if) decide every step; a lost fight (status 0: stay seated) and a
+# missed strike are handled, so the loop survives them. Rules: tests/data/soak_rules.json (no
+# bait use, no rod wear, A-Q1-04), --reel mouse.
+
+# ---- front screens: Map Select -> create Cory "Soaker" -> select -> channel 1
+waitstate 2 6000
+waitmsg CheckInReply 6000
+wait 10
+click 225 314                  # The Sanctuary
+waitstate 4 6000
+wait 10
+click 167 247                  # Cory
+move 168 248
+move 1000 760
+wait 10
+click 411 582                  # Create Character
+move 412 583
+move 1000 760
+wait 10
+type Soaker
+ui click FlCCharCreateFrame/1
+waitmsg CharCreateNotify 6000
+wait 10
+ui click FlCErrMsgBoxOne_Common/2
+ui click FlCCharacterCreateChoice/54
+wait 10
+ui click FlCCharacterChoice/1
+waitmsg ZoneListReply 6000
+wait 30
+ui click FlCZoneSelectFrame/2
+waitstate 7 6000
+waitmsg UpdateGoldNotify 6000
+wait 60
+click 600 660                  # walk towards the deck
+waitmsg MoveCompleteReq 6000
+wait 10
+
+repeat 0
+  # ---- sit on seat 1
+  chair 1
+  waitmsg TakeChairReply 6000
+  waitmsg FishingReadyNotify 6000
+  move 512 300
+  # ---- five casts
+  repeat 5
+    waitworld 20000 /avatar/fsm == 2
+    waitworld 20000 /avatar/anim == 7
+    wait 5
+    click 512 300              # cast at the cursor
+    waitmsg ThrowCorkReply 6000
+    waitmsg BiteFishNotify 20000
+    waitworld 20000 /avatar/cork_window == true
+    key DIK_SPACE tap          # strike
+    waitworld 20000 /avatar/fsm != 4
+    waitworld 20000 /avatar/fsm != 5
+    if /avatar/fsm == 6
+      circle 512 400 60 2000 60000 until FightingFinishReply
+      waitmsg FightingFinishReply 20000
+      wait 30
+      if /avatar/fsm == 8
+        wait 60
+        click 512 300          # leave the catch display
+      end
+    end
+    wait 30
+  end
+  # ---- stand up, sell the keep-net, buy bait, back to the seat
+  waitworld 20000 /avatar/fsm == 2
+  waitworld 20000 /avatar/anim == 7
+  ui click FlCMainPannelBottom/4      # STAND UP
+  waitmsg RiseChairNotify 6000
+  waitworld 20000 /avatar/fsm == 0
+  wait 30
+  ui click FlCMainPannelBottom/5      # Ping Shop
+  wait 30
+  ui click FlCShopMenu_Pannel/4       # SELL
+  wait 10
+  if /char/keepnet/count > 0
+    ui click FlCSellShop_Frame/49     # SELL ALL FISH
+    wait 10
+    ui click FlCErrMsgBoxTwo_Common/2
+    waitmsg SellAllFishReply 6000
+    wait 10
+  end
+  ui click FlCShopMenu_Pannel/3       # BUY
+  wait 10
+  ui click FlCBuyShop_Frame/2         # tackle
+  ui click FlCBuyShop_Frame/0x38      # bait
+  wait 10
+  ui click FlCBuyShop_Frame/0x21      # Earthworm
+  wait 10
+  ui click FlCBuyShopDirectBaitFRM/4
+  key BACK tap
+  type 5
+  wait 5
+  ui click FlCBuyShopDirectBaitFRM/1
+  waitmsg ItemBuyReply 6000
+  wait 10
+  ui click FlCErrMsgBoxOne_Common/2   # "<item> purchased." (or the refusal box)
+  wait 10
+  ui click FlCShopMenu_Pannel/5       # leave the shop
+  wait 60
+end

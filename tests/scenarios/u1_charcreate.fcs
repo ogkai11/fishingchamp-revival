@@ -1,0 +1,17 @@
+# U1: character creation in its empty state (CharCreBG.mpd + CharCreate.mpd), opened the way
+# the character-select UI does with no characters.
+# Reference: RE\flow_start.png (the original client; mask: NVIDIA overlay + notice text).
+# G2: state 1 now plays the intro (pictures on white); the debug `state 2` gives the plain
+# Map Select state (no login: nothing else happens) before the screen under test is shown.
+state 2
+waitstate 2 10
+wait 2
+ui show CharCreate
+move 1000 760
+expect ui FlCCharacterCreateChoice visible
+expect ui FlCCharCreate_SysChat_Frame visible
+expect ui FlCCharCreateFrame hidden
+expect ui FlCCharKinyoFrame hidden
+wait 2
+shot charcreate_empty
+quit

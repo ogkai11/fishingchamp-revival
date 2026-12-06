@@ -1,0 +1,6 @@
+{
+  "comment": "L6c bots shot vs RE/oracle/oracle_bots.png (the ORIGINAL client showing the same NPC fishers): only the notice tip line differs by design (FlCSystemChattingPannel picks a random tip every 10 s). Everything else is compared: the HUD, the 3D world, the bots and every name tag.",
+  "rects": [
+    {"x": 0, "y": 140, "w": 700, "h": 30, "why": "random notice tip line (HUD, level <= 10)"}
+  ]
+}

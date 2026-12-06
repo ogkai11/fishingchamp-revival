@@ -1,0 +1,41 @@
+# L6c: the NPC fishers drawn and animated in OUR client, against the ORIGINAL client showing the
+# same bots (RE/oracle/oracle_bots.png: "OldSalt 6" and "Minnow 9" on The Sanctuary dock, the
+# player "Watcher 1" next to it). Run with --bots and the oracle run's bot rules (prewarm 30 s,
+# a new bot every 12 s, the nearest chair, never leaving) on a 12:00 clock.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0                  # Map Select: The Sanctuary
+waitstate 4 60
+front create 1 Watcher
+waitmsg CharCreateNotify 60
+front select Watcher
+waitstate 7 60
+waitmsg AddPCNotify 60
+wait 5
+expect world /avatar/ready == true
+expect world /avatar/others/count >= 3
+shot enter
+click 374 389                 # walk towards the dock (O1 run l6_bots3: MoveReq to 45.85, 84.68)
+waitmsg MoveReq 10
+wait 120
+expect fsm 0
+move 200 300                  # turn the camera like the O1 operator: 150 degrees = 599 px
+button right down
+flick 634 0 20
+button right up
+wait 600
+expect world /avatar/others/seated >= 2
+expect world /avatar/others/lines >= 1
+expect world /client/other_errors == 0
+shot bots                     # vs RE/oracle/oracle_bots.png
+waitworld 7200 /avatar/others/fighting >= 1
+wait 60
+expect world /avatar/others/fighting >= 1
+shot fight                    # a bot mid-fight: bent rod, line to the water
+waitmsg FishUpNotify 36000
+wait 10
+expect world /avatar/others/fish_up >= 1
+expect ui FlCFishRelayPannel visible
+shot fish_up                  # the zone notice "<name> caught a <length>Cm <fish>"
+quit

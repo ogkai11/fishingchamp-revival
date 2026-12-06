@@ -1,0 +1,215 @@
+# FIX3 acceptance: the catch is shown (the user's bug: "after a catch nothing shows the fish").
+# Bots ON (--bots, like play.bat), Pangaea seat 0 at 12:00 with the bite pinned to 12 s (G4a's
+# rules copy), the catch of O1 run 5 (Perch 28.63 cm, oracle_pangaea_result.png), the KEYBOARD
+# reel (scheme 0, the options' default: D held).
+#   - EQUIP and NET open by real clicks in every fishing state: S2 seated idle, S3 the cork
+#     floating, S6 the fight, S8 the catch pose, and after standing up; NET lists the fish.
+#   - the catch effect: FightingFinishReply 1 plays EFFECT row 0x0C (WIN).
+#   - the fish model: not loaded while the fish is hooked (the hooked state loads none),
+#     loaded and drawn in the raised hand at S8 (FLFish state 2),
+#     the rod hidden meanwhile; released and the rod back when S8 ends.
+#   - the Fish viewer (FlCRecentFishPannel): the catch list entry and its picture; a click
+#     on the entry opens the fish card (FlCFishInfoPannel 0x2082109) with the fish's data; holding the
+#     mouse on the card's picture shows the fish manual (FlCFishMenuPannel 0x2082126).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+expect world /char/keepnet/count == 0
+expect world /client/catch_list/count == 0
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+expect ui FlCRecentFishPannel visible
+expect world /hud/fish_viewer/visible == true
+expect world /hud/fish_viewer/cells/0/fish == -1
+move 500 300
+wait 150
+expect world /avatar/anim == 7
+expect world /avatar/fish_model/loaded == false
+
+# ---- S2 (seated, idle): EQUIP and NET
+ui click FlCMainPannelBottom/21      # EQUIP -> the inventory
+wait 3
+expect ui FlCInventory visible
+expect fsm 2
+shot s2_equip
+wait 1
+ui click FlCMainPannelBottom/21      # EQUIP again closes it
+wait 3
+ui click FlCMainPannelBottom/22      # NET -> the keep-net list
+wait 3
+expect ui FlCInvenFishNetPannel visible
+expect fsm 2
+shot s2_net
+wait 1
+ui click FlCMainPannelBottom/22      # NET again closes it
+wait 3
+expect fsm 2
+
+# ---- S3: cast, the cork floats
+move 587 300
+wait 2
+click 587 300
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+expect fsm 3
+waitworld 900 /avatar/cork_landed == true
+waitworld 900 /avatar/anim == 12
+wait 20
+ui click FlCMainPannelBottom/22      # NET while the cork floats
+wait 3
+expect ui FlCInvenFishNetPannel visible
+expect fsm 3
+shot s3_net
+wait 1
+ui click FlCMainPannelBottom/22
+wait 3
+ui click FlCMainPannelBottom/21      # EQUIP while the cork floats
+wait 3
+expect ui FlCInventory visible
+expect fsm 3
+wait 1
+ui click FlCMainPannelBottom/21
+wait 3
+expect fsm 3
+
+# ---- bite, strike, S6 fight (keyboard reel)
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true   # (bots send their own FightingStartTrade: not a wait)
+wait 40
+expect fsm 6
+expect world /avatar/fight/visible == true
+expect world /avatar/fish_model/loaded == false   # the hooked state loads no model
+ui click FlCMainPannelBottom/22      # NET during the fight
+wait 3
+expect ui FlCInvenFishNetPannel visible
+expect fsm 6
+shot s6_net
+wait 1
+ui click FlCMainPannelBottom/22
+wait 3
+ui click FlCMainPannelBottom/21      # EQUIP during the fight
+wait 3
+expect ui FlCInventory visible
+expect fsm 6
+wait 1
+ui click FlCMainPannelBottom/21
+wait 3
+expect fsm 6
+key DIK_D down                       # reel (scheme 0: D held turns the reel)
+waitmsg FightingFinishReq 6000
+key DIK_D up
+waitmsg FightingFinishReply 60
+waitmsg UpdateExpNotify 60
+
+# ---- S8: the catch pose, the effect, the fish in the hand, the Fish viewer
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 1
+expect fsm 8
+expect world /avatar/fight/last_effect == "12"       # WIN (EFFECT row 0x0C)
+expect world /client/catch_list/count == 1
+expect world /client/catch_list/entries/0/fish == 4  # Perch
+expect world /client/catch_list/entries/0/slot == 0
+wait 2                               # S6's update enters S8 on the next frame
+expect world /avatar/fish_model/loaded == true
+expect world /avatar/fish_model/state == 2
+expect world /avatar/fish_model/group == 2           # 28.63 cm: 15 <= size < 50
+expect world /avatar/fish_model/clip == "002"
+expect world /avatar/rod_visible == false
+wait 20
+expect world /avatar/fish_model/draws > 10
+expect world /avatar/fish_model/hand_dist < 0.3
+expect world /hud/fish_viewer/cells/0/fish == 4
+expect world /hud/fish_viewer/cells/1/fish == -1
+wait 70
+shot catch_pose                      # vs oracle_pangaea_result.png
+wait 1
+ui click FlCMainPannelBottom/22      # NET in the catch pose: the fish is listed
+wait 3
+expect ui FlCInvenFishNetPannel visible
+expect fsm 8
+shot s8_net
+wait 1
+ui click FlCMainPannelBottom/22
+wait 3
+ui click FlCMainPannelBottom/21      # EQUIP in the catch pose
+wait 3
+expect ui FlCInventory visible
+expect fsm 8
+wait 1
+ui click FlCMainPannelBottom/21
+wait 3
+expect fsm 8
+ui click FlCRecentFishPannel/7       # the Fish viewer's entry -> the fish card
+wait 3
+expect fsm 8
+expect world /hud/fish_viewer/clicks == 1
+expect ui FlCFishInfoPannel visible
+expect world /hud/fish_info/name == "Perch"
+expect world /hud/fish_info/length == "28.63Cm"
+expect world /hud/fish_viewer/cells/0/highlight == true
+expect world /hud/fish_info/album == false
+shot fish_info
+wait 1
+move 840 576                         # the cursor over the card's picture: the fish manual
+wait 3
+expect ui FlCFishMenuPannel visible
+wait 1
+shot fish_menu
+wait 1
+move 600 400                         # off the picture: the manual hides
+wait 3
+expect ui FlCFishMenuPannel hidden
+ui click FlCFishInfoPannel/2         # the card's X
+wait 3
+expect fsm 8
+click 512 600                        # leave the lift clips (S8 -> S2)
+waitmsg FishingReadyReq 60
+expect fsm 2
+wait 5
+expect world /avatar/fish_model/loaded == false
+expect world /avatar/rod_visible == true
+expect world /hud/fish_viewer/cells/0/fish == 4
+wait 30
+shot ready_again
+
+# ---- after standing up: NET lists the fish
+ui click FlCMainPannelBottom/4       # STAND UP
+waitmsg RiseChairReq 30
+waitmsg RiseChairNotify 30
+wait 60
+expect fsm 0
+expect ui FlCRecentFishPannel hidden
+ui click FlCMainPannelBottom/22
+wait 3
+expect ui FlCInvenFishNetPannel visible
+move 1000 20
+wait 2
+shot standing_net
+wait 1
+ui click FlCMainPannelBottom/22
+wait 3
+ui click FlCMainPannelBottom/21
+wait 3
+expect ui FlCInventory visible
+wait 1
+ui click FlCMainPannelBottom/21
+wait 3
+expect world /client/catch_list/count == 1
+quit

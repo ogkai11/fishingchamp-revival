@@ -1,0 +1,62 @@
+# G4b acceptance (joined with G4a): a lost fight, from the seat through G4a's REAL cast, bite and
+# strike (bite delay 12 s, test_out/g4a/rules_12h.json). No reel input after the strike: the
+# arrow's danger zone drains the line HP (10 per second, p4 = the HP since FIX5, A-FIX5-01) ->
+# FightingFinishReq 0, lost clip 0x1A, LOSE effect 0x0D, S2 again (FishingReadyReq) ->
+# FightingFinishReply 0 (the coordinator's rule, A-G4B-01: the fish got away, stay seated) ->
+# reset; the avatar is still seated and ready (anim 7), the rod lost 1 durability.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+chair 0
+waitmsg TakeChairReply 600
+waitmsg FishingReadyNotify 60
+move 500 300
+wait 150
+expect world /avatar/anim == 7
+move 587 300
+wait 2
+click 587 300
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+waitworld 900 /avatar/anim == 12
+wait 30
+expect world /avatar/fight/cork_frame == true
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap             # the real strike
+waitmsg StrikeFishTrade 60
+waitmsg StrikeFishReply 120
+waitmsg FightingStartTrade 300
+expect fsm 5
+wait 40
+expect fsm 6
+shot fight_start
+waitmsg FightingFinishReq 12000
+waitmsg FightingFinishReply 60
+expect world /client/fishing/finish_status == 0
+expect world /client/fishing/lost == 1
+expect world /char/keepnet/count == 0
+expect world /char/exp == 0
+expect world /avatar/fight/last_effect == "13"
+wait 10
+shot lost
+expect world /avatar/seated == true
+expect fsm 2
+waitmsg FishingReadyNotify 60
+wait 600
+expect world /avatar/anim == 7
+expect world /avatar/fight/panel == false
+expect world /avatar/fight/cork_frame == false
+expect world /avatar/line_mode == 0
+shot seated_ready
+quit

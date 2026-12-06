@@ -1,0 +1,296 @@
+{
+  "account": "local",
+  "characters": [
+    {
+      "aquarium": {
+        "favourites": [
+          257
+        ],
+        "next_number": 3,
+        "recommended": [
+          {
+            "day": 13669,
+            "key": 257
+          }
+        ],
+        "tanks": [
+          {
+            "created": 1180699200,
+            "fish": [
+              {
+                "caught_time": 1180688400,
+                "exhibited": 1794779099,
+                "fish_id": 36,
+                "food": 0.0,
+                "freshness": 69.98194444444444,
+                "length_cm": 15.569999694824219,
+                "slot": 0,
+                "uid": 9,
+                "value": 9
+              }
+            ],
+            "key": 513,
+            "name": "Aquarist",
+            "recommends": 0,
+            "tank_item": 917513,
+            "updated": 1794779520,
+            "water": 0.009027777777777779,
+            "week": -1,
+            "week_recommends": 0
+          },
+          {
+            "created": 1181048400,
+            "fish": [],
+            "key": 514,
+            "name": "Reef",
+            "recommends": 0,
+            "tank_item": 917514,
+            "updated": 1794779462,
+            "water": 0.0,
+            "week": -1,
+            "week_recommends": 0
+          }
+        ]
+      },
+      "char_id": 2,
+      "created": 1180688400,
+      "equip_capacity": 100,
+      "exp": 9,
+      "exp_progress": 0.09000000357627869,
+      "fishing": {
+        "best_fish": {
+          "caught_time": 1180688400,
+          "fish_id": 36,
+          "length_cm": 15.569999694824219
+        },
+        "catalog": [],
+        "catches": 1,
+        "fights_lost": 0,
+        "species": {
+          "36": {
+            "best_length_cm": 15.569999694824219,
+            "best_time": 1180688400,
+            "count": 1,
+            "first_caught": 1180688400
+          }
+        },
+        "strikes_missed": 0
+      },
+      "focus_power": 100,
+      "focus_rate": 10,
+      "gold": 92975,
+      "grade": 1,
+      "grade_exp": 0,
+      "hp": 100,
+      "hp_max": 100,
+      "inventory": [
+        {
+          "container": 5,
+          "count": 1,
+          "durability": 49,
+          "key": 524545,
+          "param_c": 0,
+          "slot": 8,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 5
+        },
+        {
+          "container": 5,
+          "count": 19,
+          "durability": 0,
+          "key": 655363,
+          "param_c": 0,
+          "slot": 10,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 6
+        },
+        {
+          "container": 5,
+          "count": 1,
+          "durability": 0,
+          "key": 720897,
+          "param_c": 0,
+          "slot": 11,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 7
+        },
+        {
+          "container": 5,
+          "count": 1,
+          "durability": 0,
+          "key": 786433,
+          "param_c": 0,
+          "slot": 12,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 8
+        }
+      ],
+      "keepnet": {
+        "count": 2,
+        "fish": [
+          {
+            "caught_time": 1794779120,
+            "fish_id": 36,
+            "length_cm": 18.5,
+            "slot": 0,
+            "uid": 10,
+            "value": 10
+          },
+          {
+            "caught_time": 1794779120,
+            "fish_id": 0,
+            "length_cm": 40.0,
+            "slot": 1,
+            "uid": 11,
+            "value": 30
+          }
+        ]
+      },
+      "last_map": 0,
+      "level": 1,
+      "luck": 10,
+      "name": "Aquarist",
+      "second_currency": 0,
+      "slot": 1,
+      "strength": 10
+    },
+    {
+      "aquarium": {
+        "favourites": [],
+        "next_number": 2,
+        "recommended": [],
+        "tanks": [
+          {
+            "created": 1180702800,
+            "fish": [],
+            "key": 257,
+            "name": "Neighbor",
+            "recommends": 1,
+            "tank_item": 917513,
+            "updated": 1794779099,
+            "water": 20.0,
+            "week": 1953,
+            "week_recommends": 1
+          }
+        ]
+      },
+      "char_id": 1,
+      "created": 1180688400,
+      "equip_capacity": 100,
+      "exp": 0,
+      "exp_progress": 0.0,
+      "fishing": {
+        "best_fish": null,
+        "catalog": [],
+        "catches": 0,
+        "fights_lost": 0,
+        "species": {},
+        "strikes_missed": 0
+      },
+      "focus_power": 100,
+      "focus_rate": 10,
+      "gold": 1000,
+      "grade": 1,
+      "grade_exp": 0,
+      "hp": 100,
+      "hp_max": 100,
+      "inventory": [
+        {
+          "container": 5,
+          "count": 1,
+          "durability": 50,
+          "key": 524801,
+          "param_c": 0,
+          "slot": 8,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 1
+        },
+        {
+          "container": 5,
+          "count": 20,
+          "durability": 0,
+          "key": 655363,
+          "param_c": 0,
+          "slot": 10,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 2
+        },
+        {
+          "container": 5,
+          "count": 1,
+          "durability": 0,
+          "key": 720897,
+          "param_c": 0,
+          "slot": 11,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 3
+        },
+        {
+          "container": 5,
+          "count": 1,
+          "durability": 0,
+          "key": 786433,
+          "param_c": 0,
+          "slot": 12,
+          "stats": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "uid": 4
+        }
+      ],
+      "keepnet": {
+        "count": 0,
+        "fish": []
+      },
+      "last_map": -1,
+      "level": 1,
+      "luck": 10,
+      "name": "Neighbor",
+      "second_currency": 0,
+      "slot": 2,
+      "strength": 10
+    }
+  ],
+  "last_selected_slot": 1,
+  "next_char_id": 3,
+  "next_item_uid": 12,
+  "version": 1
+}

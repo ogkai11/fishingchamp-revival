@@ -1,0 +1,65 @@
+# W4: one catch and one lost fight in the real app, through the real message flow. The headless
+# `front fish ...` actions send what the avatar fishing FSM will send (G3/G4a/G4b):
+#   sit = TakeChairReq, ready = FishingReadyReq (S2 begin),
+#   cast = ThrowCorkReq, strike 1 = StrikeFishTrade hook set (result 2),
+#   finish 1/0 = FightingFinishReq won/lost.
+# Sanctuary chair 0 stands at (46.2, 78.1); the cork lands 5 units in front of it.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitstate 4 60
+front create 1 Angler
+waitmsg CharCreateNotify 60
+front select Angler
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+expect world /client/gold == 1000
+# Seat 51 of The Sanctuary needs level 100 (GAMEIN 0xC5): refused.
+front fish sit 51
+waitmsg TakeChairReply 60
+expect world /client/fishing/take_chair_status == 0
+front fish sit 0
+wait 2
+expect world /client/fishing/take_chair_status == 1
+expect world /fishing/seat == 0
+front fish ready
+waitmsg FishingReadyNotify 60
+front fish cast 44.5 73.4 2.4
+waitmsg ThrowCorkReply 60
+expect world /client/fishing/cork_landed == 1
+# one Earthworm of W3's starter kit is used per cast (UsedItemNotify, handler)
+waitmsg UsedItemNotify 60
+expect world /fishing/phase == "waiting"
+# the bite comes 3..10 s later (A-W4-04)
+waitmsg BiteFishNotify 1500
+expect world /client/fishing/bite_size > 0
+front fish strike 1
+waitmsg StrikeFishReply 60
+expect world /fishing/phase == "fight"
+expect world /client/fishing/fight_table_built == true
+front fish finish 1 100
+waitmsg FightingFinishReply 60
+waitmsg UpdateExpNotify 60
+expect world /client/fishing/finish_status == 1
+expect world /client/fishing/keep_net == 1
+expect world /char/keepnet/count == 1
+expect world /client/fishing/last_exp > 0
+expect world /client/fishing/exp > 0
+expect world /client/gold == 1000
+# A second cast, struck and lost: status 0 (the fish got away, stay seated; A-G4B-01), no reward.
+front fish cast 44.5 73.4 2.4
+wait 2
+waitmsg BiteFishNotify 1500
+front fish strike 1
+wait 2
+front fish finish 0
+wait 2
+expect world /client/fishing/finish_status == 0
+expect world /client/fishing/lost == 1
+expect world /char/keepnet/count == 1
+expect world /char/fishing/fights_lost == 1
+front fish rise
+waitmsg RiseChairNotify 60
+expect world /fishing/seat == -1
+quit

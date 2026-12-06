@@ -1,0 +1,4 @@
+# G1: a failed expect ends the run with exit code 2 and a "Scenario FAILED" log line.
+waitstate 1 10
+expect state 4
+quit

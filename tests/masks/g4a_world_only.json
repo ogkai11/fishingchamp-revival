@@ -1,0 +1,89 @@
+{
+  "comment": "G4a fishing views vs the ORIGINAL client (RE/oracle, O1 run 5): the G3 world-only mask without the cast-cursor hole (G4a draws CastingPt.i3d now) plus the cork mini window of the cast/bite captures, which is G4b's HUD panel. Union of both images' overlays.",
+  "rects": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 262,
+      "h": 96,
+      "why": "player box FlCGameInMyChaInfo + RANK (HUD)"
+    },
+    {
+      "x": 0,
+      "y": 140,
+      "w": 700,
+      "h": 30,
+      "why": "notice tip line FlCSystemChattingPannel (HUD, level <= 10)"
+    },
+    {
+      "x": 830,
+      "y": 140,
+      "w": 194,
+      "h": 172,
+      "why": "minimap + fish head + close box (HUD)"
+    },
+    {
+      "x": 984,
+      "y": 314,
+      "w": 40,
+      "h": 92,
+      "why": "HELP tab"
+    },
+    {
+      "x": 0,
+      "y": 570,
+      "w": 402,
+      "h": 120,
+      "why": "chat window and tab bar (HUD)"
+    },
+    {
+      "x": 0,
+      "y": 688,
+      "w": 1024,
+      "h": 80,
+      "why": "bottom bar FlCMainPannelBottom, clock, STAND UP (HUD)"
+    },
+    {
+      "x": 920,
+      "y": 545,
+      "w": 104,
+      "h": 165,
+      "why": "fish viewer panel shown while seated (TakeChairReply UI 0x2082102)"
+    },
+    {
+      "x": 466,
+      "y": 312,
+      "w": 96,
+      "h": 26,
+      "why": "name tag over the avatar at the entry pose (not ported in G3)"
+    },
+    {
+      "x": 466,
+      "y": 562,
+      "w": 96,
+      "h": 26,
+      "why": "name tag over the seated avatar (not ported in G3)"
+    },
+    {
+      "x": 10,
+      "y": 375,
+      "w": 370,
+      "h": 240,
+      "why": "guide NPC popup for new players (later lane)"
+    },
+    {
+      "x": 728,
+      "y": 108,
+      "w": 98,
+      "h": 266,
+      "why": "cork mini window FlCCorkWindowFrame (UI 0x2082130, panel 0xDB3C20) and its hint box: G4b's HUD"
+    },
+    {
+      "x": 470,
+      "y": 562,
+      "w": 92,
+      "h": 26,
+      "why": "name tag over the seated avatar (not ported)"
+    }
+  ]
+}

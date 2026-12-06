@@ -1,0 +1,20 @@
+# U1: the info box 0x2089000 with GAMEINMESSAGE text 0x3a ("You have been disconnected from
+# the server.") over Map Select, the way FLApp's watchdog raises it.
+# Reference: RE\step4_fresh.png (the original client; compared in the box rectangle).
+# Then OK: on text 0x3a the box's handler ends the game (SetState(8)).
+# G2: state 1 now plays the intro (pictures on white); the debug `state 2` gives the plain
+# Map Select state (no login: nothing else happens) before the screen under test is shown.
+state 2
+waitstate 2 10
+wait 2
+ui show MapSelect
+move 1000 760
+ui msg 0x2089000 2 0x3a
+expect ui FlCErrMsgBoxOne_Common visible
+wait 2
+shot msgbox
+wait 1                 # the shot is taken at the end of this frame
+ui click Ready         # modal: the Map Select page behind the box gets no click
+expect ui FlCErrMsgBoxOne_Common visible
+ui click FlCErrMsgBoxOne_Common/2
+expect state 8

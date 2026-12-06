@@ -1,0 +1,80 @@
+# X1: the effects through their real network events (tests/CMakeLists.txt writes the rules: the
+# G4a Pangaea rules with WeatherNotify kind 3 value 1 at world entry and an exp curve of base 1, so
+# the first catch levels up).
+# X1 acceptance on Pangaea (map 4), clock 12:00, bite delay 12 s (the G4a rules): every effect of the
+# zone, triggered by its real event where a scenario can reach it and by `front fx ...` otherwise,
+# with a screenshot each (docs/effects.md). tests/scenarios/x1_effects_check.py checks the shots
+# (each effect changes the pixels where it should) and compares the views with the original
+# client's captures.
+#
+#   shadow FLShadowTexture -> terrain stage 1 (always on)
+#   trace FLRodTrace during the cast clip (.ref window)
+#   fight FLFish (G4c): the FIGHTPTC burst drawn by X1 + G4c's rings
+#   levelup: B0021 / B0021_01 over the avatar
+#   rank/buffs rows 0 (1st), 6+7 (last), 19 (cook power), 40 (exp item)
+#   cooker FLCookerPtc at the cooker within 15 units
+#   snow FLSnow (weather 4)
+#   night lamp moths, lamp light on the avatar (stage 1), glows (R3)
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4                  # Map Select: Pangaea
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+expect world /avatar/ready == true
+expect world /avatar/fx/snow/on == true      # WeatherNotify kind 3 -> at entry
+wait 300
+expect world /avatar/fx/snow/live > 100
+shot weather_snow
+wait 1
+# ---- sit, cast: the rod trail
+click 640 440
+waitmsg MoveReq 10
+wait 120
+waitmsg MoveCompleteReq 10
+chair 0
+waitmsg TakeChairReq 600
+waitmsg FishingReadyNotify 120
+expect fsm 2
+move 500 300
+wait 150
+expect world /avatar/fx/trace/enabled == true
+move 587 300
+wait 2
+click 587 300                 # cast
+waitmsg ThrowCorkReply 30
+waitworld 300 /avatar/fx/trace/live >= 14
+shot trace
+waitworld 900 /avatar/cork_landed == true
+wait 40
+expect world /avatar/fx/trace/updates > 0
+# ---- the bite, the strike, the fight: FLFish (G4c) starts the burst by itself, X1 draws it
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitmsg FightingStartTrade 120
+waitworld 120 /avatar/fsm == 6
+waitworld 1500 /avatar/swim/burst == true          # G4c's FLFish starts the burst
+wait 2
+expect world /avatar/fx/fight/source == "g4c"
+expect world /avatar/fx/fight/external_particles > 0  # X1 draws it
+wait 50
+expect world /avatar/swim/rings > 0              # G4c's FGTWAVE rings
+shot fight_snow
+wait 1
+front fish finish 1           # FightingFinishReq 1: the world books the catch
+waitmsg FightingFinishReply 120
+waitmsg LevelUpNotify 120     # exp curve base 1: level 2
+wait 20
+expect world /avatar/fx/sprites/started >= 2
+shot levelup_catch
+wait 1
+quit

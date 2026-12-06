@@ -1,0 +1,80 @@
+# FIX7 issue 4: cast -> the cork lands -> a real wait -> the bite. Pangaea (map 4) at 12:00 with
+# the shipped bite rules (rules_12h: bite_delay_s [5, 15] = the wait AFTER the landing, A-FIX7-01).
+# Same seat and cast as g4a_cast_bite (C01, PC002 = FightingMotionTrade 9: the client sets "cork
+# landed" at clip frame 190 of 10..300, 6.0 s after ThrowCorkReply).
+#   - the world schedules nothing before the landing: /fishing/flight_s = 6 after the motion;
+#   - at the landing the world is still waiting, and it still is 4.8 s later (the minimum is 5 s);
+#   - the bite comes at flight + wait, so at least 11 s after ThrowCorkReply.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4                  # Map Select: Pangaea
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 3
+expect ui FlCErrMsgBoxOne_Common hidden   # hid state 4's "Character created." box
+wait 5
+expect world /avatar/ready == true
+expect world /avatar/map == 4
+expect fsm 0
+expect world /avatar/camera_mode == 0
+click 640 440                 # the ground right of / below the avatar
+waitmsg MoveReq 10
+expect fsm 1
+expect world /avatar/moves == 1
+wait 120
+expect fsm 0
+expect world /avatar/sub == 0
+waitmsg MoveCompleteReq 10
+expect world /avatar/dist_to_click < 0.3
+expect world /player/pos/0 > 86.5
+expect world /player/pos/1 > 98.5
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+move 500 300                  # park the cursor over the water before the ready clip starts
+wait 150
+expect world /avatar/anim == 7
+expect world /avatar/line_mode == 0
+expect world /avatar/cursor_visible == true
+expect world /avatar/line_visible == true
+expect world /avatar/cork_row == 1
+wait 2                        # the shot is taken at the end of the next command's frame
+move 587 300                  # aim right by 87 px
+wait 2
+expect world /avatar/aim > 0.26
+expect world /avatar/aim < 0.27
+click 587 300                 # left button up = cast
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+waitmsg UsedItemNotify 30
+waitmsg FightingMotionTrade 30
+expect fsm 3
+wait 20
+expect world /avatar/cursor_visible == false
+expect world /avatar/line_mode == 1
+waitworld 900 /avatar/cork_landed == true
+expect world /fishing/phase == waiting
+expect world /fishing/flight_s >= 5.99
+expect world /fishing/flight_s <= 6.01
+expect world /fishing/wait_s >= 5
+expect world /fishing/wait_s <= 15
+expect world /fishing/since_cast_s >= 5.9  # the cork landed at 6 s of world time
+wait 288                      # 4.8 s after the landing: below the 5 s minimum
+expect fsm 3
+expect world /fishing/phase == waiting
+waitmsg BiteFishNotify 900    # at most 15 s after the landing
+expect world /fishing/phase == bite
+expect world /fishing/since_cast_s >= 10.95   # flight 6 s + at least 5 s
+expect fsm 4
+wait 2
+quit

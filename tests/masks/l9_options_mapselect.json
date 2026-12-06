@@ -1,0 +1,7 @@
+{
+  "comment": "L9: the OPTION page over Map Select vs RE/oracle/oracle_options_sound.png / oracle_options_video.png (original client, oracle run l9_options).",
+  "rects": [
+    {"x": 510, "y": 308, "w": 67, "h": 30, "why": "Controls tab: hidden in the shipped client (Disable image empty, 0x4A821B SetEnable(0)), shown by A-L9-02"},
+    {"x": 90, "y": 717, "w": 70, "h": 33, "why": "MENU button: the original keeps it in its Over picture after the click (cursor moved away by SendInput); ours draws Normal"}
+  ]
+}

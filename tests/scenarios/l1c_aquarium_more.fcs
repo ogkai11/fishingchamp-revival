@@ -1,0 +1,101 @@
+# L1c: the rest of the aquarium screens on the same profile as l1c_aquarium.fcs (copied by
+# scripts/verify.sh): pick another aquarium from "My aquarium" (box 1000 -> AquaSelectReq),
+# upgrade it in the shop (AquaUpgradeReq), observe its room (AQ_A01_02.AQU), change the water
+# (box 0x67 -> AquaReplaceWaterReq), the public room (AquaRankingListReq, the week / total /
+# latest lists), visit a ranked aquarium (AquaViewReq -> its tank view) and the way back.
+waitstate 2 900
+waitmsg CheckInReply 60
+wait 1
+click 225 314
+waitstate 4 60
+waitmsg ZoneListReply 60
+ui click FlCCharacter_Main_Menu/6
+waitstate 5 60
+waitmsg AquaStatusReply 60
+wait 10
+
+# "My aquarium": row 2 (Reef) -> "Will you select an Reef?" -> OK
+click 770 125
+wait 2
+expect ui FlCErrMsgBoxTwo_Common visible
+shot select_box
+wait 1
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg AquaSelectReply 60
+waitmsg AquaStatusReply 60
+wait 5
+expect world /aquarium/selected == 514
+move 600 160
+wait 2
+shot select_reef
+wait 1
+
+# the shop: Reef's "Aquarium information" (Box1 id 3) -> the upgrade machine -> OK
+ui click FLCAqua_Select_AquaFish/56
+wait 10
+ui click FLCAqua_Shop_Box1/3
+wait 5
+ui click FLCAqua_Shop_Upgrade/6
+wait 2
+ui click FLCAqua_Shop_Upgrade/7
+waitmsg AquaUpgradeReply 60
+wait 5
+expect world /aquarium/tanks/1/tank_item == 917515
+move 600 160
+wait 2
+shot upgraded
+wait 1
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+ui click FLCAqua_Shop_Lower/1
+wait 5
+
+# Observe the upgraded Reef (Waterweed 2: AQ_A01_02.AQU), change its water
+ui click FLCAqua_Select_AquaFish/49
+waitmsg AquaStatusReply 60
+wait 30
+move 600 160
+wait 2
+shot tank_reef
+wait 1
+ui click FLCAqua_Main_Lower/22
+wait 2
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg AquaReplaceWaterReply 60
+wait 5
+expect world /aquarium/tanks/1/water == 0
+shot water
+wait 150
+ui click FLCAqua_Main_Lower/21
+wait 5
+
+# the public room: AquaExhibit.mpd + AquaRankingListReq
+ui click FLCAqua_Select_AquaFish/64
+waitmsg AquaRankingListReply 60
+wait 10
+expect ui FLCAqua_WeekList visible
+move 600 160
+wait 2
+shot public_room
+wait 1
+# visit the first aquarium of the week list (AquaViewReq -> AquaViewReply -> its tank view)
+click 520 248
+waitmsg AquaViewReply 60
+wait 30
+expect ui FLCAqua_Main_Lower visible
+move 600 160
+wait 2
+shot visit
+wait 1
+ui click FLCAqua_Main_Lower/21
+wait 5
+expect ui FLCAqua_WeekList visible
+ui click FLCAqua_Exhibit_Top/3
+wait 5
+expect ui FLCAqua_Select_FishingNet visible
+shot back_select
+wait 1
+ui click FLCAqua_Select_AquaFish/50
+waitstate 4 60
+quit

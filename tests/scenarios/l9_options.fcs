@@ -1,0 +1,158 @@
+# L9 acceptance, run 1 (empty profile): the in-game OPTION page (FlCSoundOption 0x2088100) with
+# real inputs only. Run with tests/data/q1_rules.json (14:00, bite after 12 s) and WITHOUT --reel.
+#   launch -> Map Select -> create Cory "Angler" -> channel 1 -> MENU -> OPTION (Sound tab: the
+#   BGM thumb dragged to 4, Effect ON/OFF -> off) -> Video tab (High) -> Controls tab -> Mouse ->
+#   OK (options.json: StreamVolum -2500, EffectVolum -10000, MapOption 1, bUsePoll 1) -> sit,
+#   cast, bite, Space, reel with mouse circles (from the page) -> the catch.
+# Run 2 (tests/scenarios/l9_options_persist.fcs, same profile) checks that the choice persisted.
+
+# ---- launch: options.json is created with the defaults (keyboard reeling, as shipped)
+waitstate 1 10
+expect world /options/bUsePoll == 0
+expect world /options/reel_scheme == 0
+expect world /options/file_exists == true
+waitstate 2 900
+waitmsg CheckInReply 900
+click 225 314                  # The Sanctuary
+waitmsg GSLoginReply 120
+waitstate 4 120
+# ---- character creation: Cory, "Angler"; character select; channel 1
+move 1000 760
+wait 2
+click 167 247                  # slot 1: Cory
+move 1000 760
+wait 2
+click 411 582                  # Create Character
+move 1000 760
+wait 2
+type Angler
+wait 2
+ui click FlCCharCreateFrame/1  # OK
+waitmsg CharCreateReply 60
+waitmsg CharCreateNotify 60
+wait 2
+ui click FlCErrMsgBoxOne_Common/2
+ui click FlCCharacterCreateChoice/54   # EXIT -> character select
+wait 2
+ui click FlCCharacterChoice/1
+waitmsg ZoneListReply 60
+wait 10
+ui click FlCZoneSelectFrame/2  # channel 1 = enter
+waitmsg ZoneJoinReply 60
+waitstate 7 120
+waitmsg UpdateGoldNotify 60
+wait 10
+
+# ---- MENU -> OPTION: the Sound tab
+ui click FlCMainPannelBottom/23
+wait 2
+expect ui FlCGameSystemMenu visible
+ui click FlCGameSystemMenu/14       # OPTION
+wait 2
+expect ui FlCGameSystemMenu hidden
+expect ui FlCSoundOption visible
+expect world /options/page/tab == 0
+expect world /options/page/slider0 == 9     # 0 cB -> position 9
+expect world /options/page/slider1 == 9
+expect world /options/page/bgm_on == true
+move 1000 20
+wait 2
+shot l9_01_sound
+wait 1                         # the shot is taken at the end of the frame: no input in it
+# drag the BGM thumb (fish) 56 px to the left: offset 111 -> 55, position 55 * 10 / 111 = 4
+move 566 376
+wait 1
+button left down
+wait 1
+move 540 376
+wait 1
+move 510 377
+wait 1
+button left up
+wait 2
+expect world /options/page/slider0 == 4
+ui click FlCSoundOption/65          # Effect ON/OFF -> off: the effect slider to 0
+wait 2
+expect world /options/page/slider1 == 0
+expect world /options/page/effect_on == false
+move 1000 20
+wait 2
+shot l9_02_sound_changed
+wait 1
+# ---- the Video tab: High
+ui click FlCSoundOption/49
+wait 2
+expect world /options/page/tab == 1
+expect world /options/page/low_checked == true
+ui click FlCSoundOption/51          # Texture Details: High
+wait 2
+expect world /options/page/high_checked == true
+expect world /options/page/tab == 1
+move 1000 20
+wait 2
+shot l9_03_video
+wait 1
+# ---- the Controls tab: Mouse
+ui click FlCSoundOption/50
+wait 2
+expect world /options/page/tab == 2
+expect world /options/page/keys_checked == true
+expect world /options/page/mouse_checked == false
+move 1000 20
+wait 2
+shot l9_04_controls
+wait 1
+click 569 396                       # the second choice: Mouse (A-L9-02; check 0x43, "ui click /67" would find the thumb)
+wait 2
+expect world /options/page/mouse_checked == true
+expect world /options/page/keys_checked == false
+expect world /options/page/pending == 1
+expect world /options/reel_scheme == 0     # nothing changes before OK
+move 1000 20
+wait 2
+shot l9_05_controls_mouse
+wait 1
+ui click FlCSoundOption/7
+wait 2
+expect ui FlCSoundOption hidden
+expect world /options/reel_scheme == 1
+expect world /options/bUsePoll == 1
+expect world /options/MapOption == 1
+expect world /options/StreamVolum == -2500
+expect world /options/EffectVolum == -10000
+expect world /options/live/stream_volume == -2500
+expect world /options/live/effect_volume == -10000
+
+# ---- walk, sit, cast, bite, strike, reel with mouse circles (no --reel on the command line)
+click 600 660                  # the ground towards the deck
+waitmsg MoveReq 10
+waitmsg MoveCompleteReq 300
+wait 2
+chair 1
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+move 512 300
+waitworld 600 /avatar/anim == 7
+wait 2
+click 512 300
+waitmsg ThrowCorkReply 30
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true
+expect fsm 6
+expect world /avatar/fight/scheme == 1
+circle 512 400 60 6 120
+expect world /avatar/fight/distance < 300  # 397 at the strike: the circles reel the fish in
+shot l9_06_fight_mouse
+wait 1
+circle 512 400 60 600 9000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 1
+wait 30
+shot l9_07_catch
+quit

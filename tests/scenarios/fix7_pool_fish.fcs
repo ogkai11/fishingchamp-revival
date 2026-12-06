@@ -1,0 +1,62 @@
+# FIX7 issue 3: the decorative fish of The Sanctuary (4 x NPC\N008_Fish.i3d, flag 0x4000) swim.
+# The original advances every visible animated NPC by dt * 30 frames
+# when its clip has stopped, starts IA001 / IA002 / IA003 (rand() % clip count).
+# N008_Fish has one clip, IA001 (frames 0..100, 16 tracks): two skinned fish whose root bones
+# move along z (Bone01 0.48 -> 0.65 -> 0.48) while their bodies bend; they stay on their spot
+# (Paradise's FLM fish path is the "fish god" FLMonsterFish's).
+# Clock 12:00 (rules_12h). The avatar walks to seat 0 (the user's seat in the report); from there
+# the fish at (41.8, -1.13, 74.0) (FLM object 757, /avatar/npcs/7) is in view, by the lily pads.
+# The probe /avatar/npcs lists the animated NPCs: clip, frame, clips started, frames played and
+# the first bone's model-space position. Shots fish_0 .. fish_75: the same fish 25 clip frames
+# apart; tests/scenarios/fix7_fish_check.py requires the fish's pixels to change between them.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0                  # Map Select: The Sanctuary
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 3
+expect ui FlCErrMsgBoxOne_Common hidden
+wait 5
+expect world /avatar/ready == true
+expect world /avatar/map == 0
+expect world /avatar/npcs/4/model == N008_Fish.i3d
+expect world /avatar/npcs/5/model == N008_Fish.i3d
+expect world /avatar/npcs/6/model == N008_Fish.i3d
+expect world /avatar/npcs/7/model == N008_Fish.i3d
+expect world /avatar/npcs/7/index == 757
+click 600 660                 # towards the deck (g3_walk_sit_sanctuary)
+waitmsg MoveReq 10
+wait 90
+chair 0
+waitmsg TakeChairReq 600
+waitmsg FishingReadyNotify 120
+wait 150
+move 100 100                  # the cast cursor away from the fish
+wait 10
+expect world /avatar/npcs/7/visible == true
+expect world /avatar/npcs/7/clip == IA001
+expect world /avatar/npcs/7/starts >= 1
+waitworld 300 /avatar/npcs/7/frame < 3
+expect world /avatar/npcs/7/bone0/2 < 0.50
+shot fish_0
+wait 50                       # 50 frames at 60 fps = 25 clip frames (dt * 30)
+expect world /avatar/npcs/7/frame > 20
+shot fish_25
+wait 50
+expect world /avatar/npcs/7/frame > 45
+expect world /avatar/npcs/7/bone0/2 > 0.60   # the fish moved forward (0.65 at frame 50)
+shot fish_50
+wait 50
+shot fish_75
+waitworld 300 /avatar/npcs/7/frame < 10
+expect world /avatar/npcs/7/starts >= 2  # IA001 ended and started it again
+expect world /avatar/npcs/7/played > 150
+wait 2
+quit

@@ -1,0 +1,75 @@
+# LUI: the same steps as the ORIGINAL client's oracle run RE/oracle/runs/lui2 (docs/lui.md §3),
+# so the windows can be compared with its captures (tests/scenarios/lui_oracle_check.py): avatar 1
+# "Oracle" on The Sanctuary with lui_quest.json (clock 12:00, spawn below the quest NPC); the quest
+# NPC (walk, talk) -> the offered list, the offer, Accept, the HUD Quest button -> the progress;
+# then the HUD Cash Shop button -> the shop (recommended, consumables, ExpPower's buy dialog,
+# clothes, equipment).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Oracle
+waitmsg CharCreateNotify 60
+front select Oracle
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg QuestListNotify 60
+wait 30
+pick npc
+waitmsg MoveReq 10
+wait 240
+expect fsm 0
+pick npc
+wait 3
+expect ui FLCQuestList visible
+shot quest_list
+wait 1
+click 700 220
+wait 3
+expect world /lui/quest/mode == 1
+shot quest_offer
+wait 1
+ui click FLCQuestFrame/17
+waitmsg StartQuestReply 60
+wait 3
+expect world /client/quest/current == 1
+shot quest_accepted
+wait 1
+ui click FlCMainPannelBottom/24
+wait 3
+expect world /lui/quest/mode == 2
+shot quest_progress
+wait 1
+ui click FLCQuestFrame/16
+wait 3
+expect ui FLCQuestFrame hidden
+# ---- the cash shop
+ui click FlCMainPannelBottom/6
+waitmsg CashRefreshReply 60
+wait 3
+expect ui FlCCashShop_Frame visible
+shot cash_shop
+wait 1
+ui click FlCCashShop_Frame/4
+wait 3
+shot cash_consumables
+wait 1
+# ExpPower is row 3 of Ari's consumables: the buy radio 0x34
+ui click FlCCashShop_Frame/52
+wait 3
+expect ui FlCCashShopItemBuy visible
+shot cash_buy_dialog
+wait 1
+ui click FlCCashShopItemBuy/9
+wait 2
+ui click FlCCashShop_Frame/2
+wait 3
+shot cash_clothes
+wait 1
+ui click FlCCashShop_Frame/3
+wait 3
+shot cash_equip
+wait 1
+quit

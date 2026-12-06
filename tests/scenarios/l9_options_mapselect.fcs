@@ -1,0 +1,27 @@
+# L9: the OPTION page over Map Select (MENU -> FlCMapSystemMenu -> OPTION, case 4), for
+# the comparison with the ORIGINAL client's capture of the same screen (RE\oracle\oracle_options_*.png,
+# docs/oracle.md): Map Select is static, so the whole frame is comparable. Fresh profile: the
+# volumes are 0 cB (sliders at 9), keyboard reeling.
+waitstate 2 900
+waitmsg CheckInReply 900
+wait 30
+ui click FlCServerFrame/32          # MENU (id 0x20)
+wait 2
+expect ui FlCMapSystemMenu visible
+ui click FlCMapSystemMenu/4         # OPTION
+wait 2
+expect ui FlCMapSystemMenu hidden
+expect ui FlCSoundOption visible
+move 1000 20
+wait 2
+shot options_sound
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCSoundOption/49          # Video
+move 1000 20
+wait 2
+shot options_video
+wait 1
+ui click FlCSoundOption/6           # X
+wait 2
+expect ui FlCSoundOption hidden
+quit

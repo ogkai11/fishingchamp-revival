@@ -1,0 +1,47 @@
+# FIX9 (the user's session 2026-12-06): a level-2 player missed 7 bites in a row. The game
+# "pulled by itself": the cork's bite clip played once, ran out, and the client sent the late
+# miss (StrikeFishTrade 0). The original sets the beginner flag for every player avatar
+# up to level 10 the bite clip then LOOPS until the strike, and below
+# level 21 the cork window shows when the cork is inside the strike window. Our client never
+# set it.
+# Here a level-1 character casts, gets a bite and does NOTHING for 15 s: the bite must still be
+# waiting (S4, the bite-wait clip, no StrikeFishTrade). Then one Space inside the cork's strike
+# window hooks the fish. Same setup as g4a_cast_bite (Pangaea seat 0, G4a's 12:00 rules).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4                  # Map Select: Pangaea
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+expect world /client/level == 1
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+move 500 300                  # the cursor over the water
+wait 150
+click 500 300                 # left button up = cast
+waitmsg ThrowCorkReply 30
+expect fsm 3
+waitworld 900 /avatar/cork_landed == true
+waitmsg BiteFishNotify 1500
+expect fsm 4
+waitworld 600 /avatar/anim == 15   # the bite-wait clip: the strike is armed
+wait 900                      # 15 s with no input at all
+expect fsm 4                  # still waiting: no late miss for a level-1 player
+expect world /avatar/anim == 15
+waitworld 900 /avatar/cork_window == true   # the cork inside its strike window
+key DIK_SPACE tap
+waitmsg StrikeFishTrade 60
+waitmsg StrikeFishReply 60    # hooked (a miss gets no StrikeFishReply)
+waitmsg FightingStartTrade 120
+quit

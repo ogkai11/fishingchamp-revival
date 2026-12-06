@@ -1,0 +1,25 @@
+# U1: Map Select through the UI toolkit debug `ui show`, the same calls as the state-2 UI
+# mouse over the Tournament tile.
+# Reference 1: RE\character_select.png (the original client, Tournament hovered).
+# Reference 2: RE\screen_zone_list_full.png (The Sanctuary selected, Bamboo Forest hovered).
+# G2: state 1 now plays the intro (pictures on white); the debug `state 2` gives the plain
+# Map Select state (no login: nothing else happens) before the screen under test is shown.
+state 2
+waitstate 2 10
+wait 2
+ui show MapSelect
+expect ui FlCServerFrame visible
+expect ui FlCServerSysChat hidden
+expect ui FLCServerWait hidden
+expect ui Tournament visible
+expect ui FlCServerFrame/11 visible
+move 500 410
+wait 2
+shot mapselect_hover
+wait 1                 # the shot is taken at the end of this frame: input waits for the next
+# select a tile (radio: Push while checked), then hover another one
+ui click TheSanctuary
+move 800 509
+wait 2
+shot mapselect_selected
+quit

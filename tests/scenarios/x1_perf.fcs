@@ -1,0 +1,64 @@
+# X1 frame rate on HARDWARE (not WARP; --fixed-dt 0.0166667 (same frame script as WARP), --vsync 0: the wall-clock frame rate is the rendering throughput): The
+# Sanctuary (map 0, PiramiZone.flm: the most objects, 764) at 22:00 with every effect of the zone
+# on at once: avatar shadow, street lamps (glows, moths, lamp light on the avatars), snow, the
+# fight sparks and rings, a level-up and a rank badge, and the NPC fishers (--bots). `front fx fps`
+# logs the wall-clock frame rate of the last frames ("fx fps: ...").
+waitstate 1 10
+waitmsg CheckInReply 60000
+waitstate 2 6000
+front slot 0                  # Map Select: The Sanctuary
+waitmsg ChannelListReply 6000
+waitstate 4 6000
+front create 1 Tester
+waitmsg CharCreateNotify 6000
+front select Tester
+waitmsg ZoneJoinReply 6000
+waitstate 7 6000
+waitmsg UpdateGoldNotify 6000
+wait 8
+expect world /avatar/map == 0
+front fx time 22 0
+click 600 660
+waitmsg MoveReq 600
+wait 90
+waitmsg MoveCompleteReq 6000
+chair 1
+waitmsg TakeChairReq 600
+waitmsg FishingReadyNotify 6000
+wait 150
+front fx weather 4 1          # snow
+front fx fight 10 5           # sparks + rings at the cork
+front fx levelup me
+front fx tmt 0 me
+wait 300
+expect world /avatar/fx/snow/live > 100
+expect world /avatar/fx/fight/active == true
+expect world /avatar/fx/shadow/renders > 0
+front fx fps 300
+front fx shadow off           # the cost of the shadow pass
+wait 300
+front fx fps 300
+front fx shadow on
+front fx weather 4 0
+front fx fight off
+wait 300
+front fx fps 300              # lamps and shadow only
+# ---- standing under a lamp: moths, lamp light on the avatar, snow, sprites, shadow
+key DIK_LCONTROL tap
+waitmsg RiseChairNotify 6000
+wait 60
+front fx goto 83.2 54.6
+front fx weather 4 1
+wait 200
+front fx levelup me
+front fx tmt 6 me
+front fx tmt 7 me
+wait 40
+expect world /avatar/fx/lamps/moths > 0
+expect world /avatar/fx/lamps/lit_avatars > 0
+front fx fps 30               # while the sprites play
+wait 200
+front fx fps 300
+shot perf_lamp
+wait 1
+quit

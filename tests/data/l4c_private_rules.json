@@ -1,0 +1,7 @@
+{
+  "$extends": "builtin",
+  "_about": "L4c test rules for the password box (tests/scenarios/l4c_tournament_password.fcs): as l4c_rules.json, and the hosted room is private with the password 1234 (A-L4C-05).",
+  "time": {"mode": "fixed", "hour": 14, "minute": 0},
+  "fishing": {"bite_delay_s": [12.0, 12.0]},
+  "tournament": {"seconds_per_minute": 18.0, "host_room": {"password": "1234"}}
+}

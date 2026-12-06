@@ -1,0 +1,590 @@
+[
+ {
+  "function": "0x467F40",
+  "call_site": "0x468192",
+  "connection": "login",
+  "limiter_slot": null,
+  "message": "LoginReq"
+ },
+ {
+  "function": "0x468510",
+  "call_site": "0x46853D",
+  "connection": "login",
+  "limiter_slot": null,
+  "message": "CheckInReq"
+ },
+ {
+  "function": "0x468660",
+  "call_site": "0x468699",
+  "connection": "login",
+  "limiter_slot": null,
+  "message": "LogoutReq"
+ },
+ {
+  "function": "0x468660",
+  "call_site": "0x4686CA",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "LogoutReq"
+ },
+ {
+  "function": "0x4687E0",
+  "call_site": "0x4687E7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": null
+ },
+ {
+  "function": "0x4687F0",
+  "call_site": "0x46881D",
+  "connection": "game",
+  "limiter_slot": 2,
+  "message": "CheckOutReq"
+ },
+ {
+  "function": "0x468930",
+  "call_site": "0x46895F",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ZoneExitReq"
+ },
+ {
+  "function": "0x468A70",
+  "call_site": "0x468C5B",
+  "connection": "game",
+  "limiter_slot": 1,
+  "message": "CharCreateReq"
+ },
+ {
+  "function": "0x468EC0",
+  "call_site": "0x46902C",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "CharDeleteReq"
+ },
+ {
+  "function": "0x4691F0",
+  "call_site": "0x46935C",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "CharSelectReq"
+ },
+ {
+  "function": "0x469520",
+  "call_site": "0x469648",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "GSLoginReq"
+ },
+ {
+  "function": "0x469870",
+  "call_site": "0x4698A9",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ZoneListReq"
+ },
+ {
+  "function": "0x4699D0",
+  "call_site": "0x469A13",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ZoneJoinReq"
+ },
+ {
+  "function": "0x469B80",
+  "call_site": "0x469C33",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "MoveReq"
+ },
+ {
+  "function": "0x469E30",
+  "call_site": "0x469EA5",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "MoveCompleteReq"
+ },
+ {
+  "function": "0x46A060",
+  "call_site": "0x46A247",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ChatReq"
+ },
+ {
+  "function": "0x46A750",
+  "call_site": "0x46A787",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TakeChairReq"
+ },
+ {
+  "function": "0x46A890",
+  "call_site": "0x46A8D7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ThrowCorkReq"
+ },
+ {
+  "function": "0x46AA00",
+  "call_site": "0x46AA70",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "StrikeFishTrade"
+ },
+ {
+  "function": "0x46AB70",
+  "call_site": "0x46ABAF",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FightingStartTrade"
+ },
+ {
+  "function": "0x46AD10",
+  "call_site": "0x46AE4C",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FightingFinishReq"
+ },
+ {
+  "function": "0x46B090",
+  "call_site": "0x46B0D7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FightingMotionTrade"
+ },
+ {
+  "function": "0x46B230",
+  "call_site": "0x46B267",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "UpdateMonsterHpReq"
+ },
+ {
+  "function": "0x46B370",
+  "call_site": "0x46B39D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "RiseChairReq"
+ },
+ {
+  "function": "0x46B4B0",
+  "call_site": "0x46B4DD",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FishingReadyReq"
+ },
+ {
+  "function": "0x46B5F0",
+  "call_site": "0x46B650",
+  "connection": "game",
+  "limiter_slot": 0,
+  "message": "ItemMoveReq"
+ },
+ {
+  "function": "0x46B7E0",
+  "call_site": "0x46B945",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ItemBuyReq"
+ },
+ {
+  "function": "0x46BB60",
+  "call_site": "0x46BBAF",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ItemSellReq"
+ },
+ {
+  "function": "0x46BD40",
+  "call_site": "0x46BDC9",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ItemDropReq"
+ },
+ {
+  "function": "0x46BEE0",
+  "call_site": "0x46BF0D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "SellAllFishReq"
+ },
+ {
+  "function": "0x46C020",
+  "call_site": "0x46C261",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TMTCreateReq"
+ },
+ {
+  "function": "0x46C5D0",
+  "call_site": "0x46C700",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TMTJoinReq"
+ },
+ {
+  "function": "0x46C8C0",
+  "call_site": "0x46C8ED",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TMTListReq"
+ },
+ {
+  "function": "0x46CA00",
+  "call_site": "0x46CA2D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TMTExitReq"
+ },
+ {
+  "function": "0x46CB80",
+  "call_site": "0x46CC7A",
+  "connection": "game",
+  "limiter_slot": 11,
+  "message": "TMTStartReq"
+ },
+ {
+  "function": "0x46CD90",
+  "call_site": "0x46CDC7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TMTReadyReq"
+ },
+ {
+  "function": "0x46CED0",
+  "call_site": "0x46CFF0",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TMTPurgeReq"
+ },
+ {
+  "function": "0x46D440",
+  "call_site": "0x46D477",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TMTReviewReq"
+ },
+ {
+  "function": "0x46D580",
+  "call_site": "0x46D5FD",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaSelectReq"
+ },
+ {
+  "function": "0x46D710",
+  "call_site": "0x46D752",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaUpgradeReq"
+ },
+ {
+  "function": "0x46D860",
+  "call_site": "0x46D88D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaRankingListReq"
+ },
+ {
+  "function": "0x46D9A0",
+  "call_site": "0x46DA6B",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaViewReq"
+ },
+ {
+  "function": "0x46DCD0",
+  "call_site": "0x46DDEF",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaViewReq"
+ },
+ {
+  "function": "0x46DE60",
+  "call_site": "0x46DE97",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaRecommendReq"
+ },
+ {
+  "function": "0x46DFA0",
+  "call_site": "0x46DFDF",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaRegistFavoriteReq"
+ },
+ {
+  "function": "0x46E150",
+  "call_site": "0x46E187",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaStatusReq"
+ },
+ {
+  "function": "0x46E290",
+  "call_site": "0x46E2F7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaFeedReq"
+ },
+ {
+  "function": "0x46E4C0",
+  "call_site": "0x46E4F7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AquaReplaceWaterReq"
+ },
+ {
+  "function": "0x46E600",
+  "call_site": "0x46E62F",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TutorialCompleteReq"
+ },
+ {
+  "function": "0x46E760",
+  "call_site": "0x46E855",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "EventRegistReq"
+ },
+ {
+  "function": "0x46EAC0",
+  "call_site": "0x46EBF5",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TransactionReq"
+ },
+ {
+  "function": "0x46EDB0",
+  "call_site": "0x46EDE7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TransactionPermitReq"
+ },
+ {
+  "function": "0x46EEF0",
+  "call_site": "0x46EF47",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "OfferItemReq"
+ },
+ {
+  "function": "0x46F120",
+  "call_site": "0x46F16F",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "OfferItemReq"
+ },
+ {
+  "function": "0x46F190",
+  "call_site": "0x46F1C7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AgreementReq"
+ },
+ {
+  "function": "0x46F310",
+  "call_site": "0x46F347",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ConfirmReq"
+ },
+ {
+  "function": "0x46F450",
+  "call_site": "0x46F487",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "TransactionCancelReq"
+ },
+ {
+  "function": "0x46F590",
+  "call_site": "0x46F5C7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "CollectBaitStartReq"
+ },
+ {
+  "function": "0x46F6D0",
+  "call_site": "0x46F70D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "CollectBaitFinishReq"
+ },
+ {
+  "function": "0x46F860",
+  "call_site": "0x46F8AF",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "StartCookingReq"
+ },
+ {
+  "function": "0x46FA40",
+  "call_site": "0x46FA7D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FinishCookingReq"
+ },
+ {
+  "function": "0x46FDC0",
+  "call_site": "0x46FF58",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ItemUseReq"
+ },
+ {
+  "function": "0x470070",
+  "call_site": "0x470169",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "ItemDivideReq"
+ },
+ {
+  "function": "0x470300",
+  "call_site": "0x47032D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FriendListReq"
+ },
+ {
+  "function": "0x470440",
+  "call_site": "0x470568",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FriendshipReq"
+ },
+ {
+  "function": "0x470790",
+  "call_site": "0x4707C7",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "FriendshipPermitReq"
+ },
+ {
+  "function": "0x4708D0",
+  "call_site": "0x470907",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "DeleteFriendReq"
+ },
+ {
+  "function": "0x470A10",
+  "call_site": "0x470A47",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "BlockFriendReq"
+ },
+ {
+  "function": "0x470B50",
+  "call_site": "0x470C78",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "WhisperFriendReq"
+ },
+ {
+  "function": "0x470EC0",
+  "call_site": "0x470F2F",
+  "connection": "game",
+  "limiter_slot": 3,
+  "message": "CatalogUpdateReq"
+ },
+ {
+  "function": "0x4710E0",
+  "call_site": "0x471139",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "RepaireItemReq"
+ },
+ {
+  "function": "0x471250",
+  "call_site": "0x47127D",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "CashChargeInfoReq"
+ },
+ {
+  "function": "0x471390",
+  "call_site": "0x4713C7",
+  "connection": "game",
+  "limiter_slot": 4,
+  "message": "StartQuestReq"
+ },
+ {
+  "function": "0x4714D0",
+  "call_site": "0x471644",
+  "connection": "game",
+  "limiter_slot": 5,
+  "message": "FinishQuestReq"
+ },
+ {
+  "function": "0x471A90",
+  "call_site": "0x471AC7",
+  "connection": "game",
+  "limiter_slot": 6,
+  "message": "FailQuestReq"
+ },
+ {
+  "function": "0x471BD0",
+  "call_site": "0x471C07",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "CashRefreshReq"
+ },
+ {
+  "function": "0x471D10",
+  "call_site": "0x471D59",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "CashItemBuyReq"
+ },
+ {
+  "function": "0x471E70",
+  "call_site": "0x471EA7",
+  "connection": "game",
+  "limiter_slot": 9,
+  "message": "CashRefreshGameClientReq"
+ },
+ {
+  "function": "0x471FD0",
+  "call_site": "0x472116",
+  "connection": "game",
+  "limiter_slot": 10,
+  "message": "CashItemBuyGameClientReq"
+ },
+ {
+  "function": "0x4722D0",
+  "call_site": "0x4723F0",
+  "connection": "game",
+  "limiter_slot": 7,
+  "message": "CharNameCheckReq"
+ },
+ {
+  "function": "0x4725F0",
+  "call_site": "0x472720",
+  "connection": "game",
+  "limiter_slot": 8,
+  "message": "CharChangeNameReq"
+ },
+ {
+  "function": "0x472940",
+  "call_site": "0x472995",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "AhnHSMakeRep"
+ },
+ {
+  "function": "0x472B20",
+  "call_site": "0x472B6C",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "LuckyBoxUsedStartReq"
+ },
+ {
+  "function": "0x472D00",
+  "call_site": "0x472D37",
+  "connection": "game",
+  "limiter_slot": -1,
+  "message": "LuckyBoxUsedFinishReq"
+ }
+]

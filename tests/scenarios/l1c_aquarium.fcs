@@ -1,0 +1,98 @@
+# L1c: the aquarium screens in our client (state 5). The profile tests/scenarios/
+# l1c_aquarium_profile.json (copied into this run's profile folder by scripts/verify.sh) is the
+# world save of the original-client oracle run oracle/runs/l1b_run2 at its start: "Aquarist" owns
+# the Basic aquarium (one Pale Chub 15.57 cm) and "Reef" (Waterweed 1); the keep-net holds a
+# Pale Chub 18.50 cm and a Snakehead 40.00 cm.
+#
+# character select -> Aquarium -> state 5 (AquaSelect.mpd) -> shot aquarium_main
+# -> "Put them all into aquarium" (the Pale Chub moves, the Snakehead is longer than the Basic
+#    aquarium's 30 cm: box 0x4D) -> shot exhibit
+# -> the aquarium shop (AquaShop.mpd) -> shot shop -> back
+# -> Observe (AquaMain.mpd over the 3D tank, the fish swimming) -> shot tank
+# -> feeding: 2 x carnivore prey -> shot feed -> OK -> box 0x3E9 OK -> AquaFeedReq -> AquaFeedReply
+# -> EXIT (back to AquaSelect) -> EXIT -> character select (state 4).
+waitstate 2 900
+waitmsg CheckInReply 60
+wait 1
+click 225 314                 # The Sanctuary (checked in: connects at once)
+waitstate 4 60
+waitmsg ZoneListReply 60
+expect world /chars/0/name == "Aquarist"
+ui click FlCCharacter_Main_Menu/6      # Aquarium
+waitmsg CharSelectReply 60
+waitstate 5 60
+waitmsg AquaStatusReply 60
+wait 20
+expect ui FLCAqua_Select_FishingNet visible
+expect ui FLCAqua_Select_AquaFish visible
+expect world /aquarium/selected == 513
+move 600 160
+wait 2
+shot aquarium_main
+wait 1
+
+# "Put them all into aquarium" (FLCAqua_Select_AquaFish button 0x36)
+ui click FLCAqua_Select_AquaFish/54
+waitmsg ItemMoveReply 60
+waitmsg AquaStatusReply 60
+wait 10
+expect ui FlCErrMsgBoxOne_Common visible
+shot exhibit
+wait 1
+ui click FlCErrMsgBoxOne_Common/2
+expect ui FlCErrMsgBoxOne_Common hidden
+wait 5
+
+# the aquarium shop (button 0x38 "Purchase")
+ui click FLCAqua_Select_AquaFish/56
+wait 20
+expect ui FLCAqua_Shop_Purse visible
+move 600 160
+wait 2
+shot shop
+wait 1
+ui click FLCAqua_Shop_Lower/1          # exit: back to AquaSelect
+wait 10
+expect ui FLCAqua_Select_FishingNet visible
+
+# Observe: AquaMain.mpd, AquaStatusReq, the room of the Basic aquarium (AQ_ST01.AQU)
+ui click FLCAqua_Select_AquaFish/49
+waitmsg AquaStatusReply 60
+wait 60
+expect ui FLCAqua_Main_Lower visible
+move 600 160
+wait 2
+shot tank
+wait 1
+
+# feeding: the panel, carnivore prey + 2, OK, the confirmation box, AquaFeedReq
+ui click FLCAqua_Main_Lower/23
+wait 2
+ui click FLCAqua_Main_Feed/18
+ui click FLCAqua_Main_Feed/18
+wait 2
+move 600 160
+wait 2
+shot feed
+wait 1
+ui click FLCAqua_Main_Feed/23
+wait 2
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg AquaFeedReply 60
+wait 5
+shot fed
+wait 1
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+
+# back: the tank view's EXIT, then AquaSelect's EXIT -> character select
+ui click FLCAqua_Main_Lower/21
+wait 10
+expect ui FLCAqua_Select_FishingNet visible
+ui click FLCAqua_Select_AquaFish/50
+waitstate 4 60
+wait 10
+shot back
+wait 1
+quit

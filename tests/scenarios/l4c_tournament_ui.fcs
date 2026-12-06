@@ -1,0 +1,330 @@
+# L4c acceptance: the tournament windows of our client with REAL inputs only (clicks on screen
+# positions or control centres, keys, typed text, a right-drag of the camera, mouse circles; no
+# `front`, `state` or `ui msg`). Rules: tests/data/l4c_rules.json (14:00, bite after 12 s, a
+# tournament minute = 18 s) and --reel mouse.
+#   Part 1, the hosted room: Map Select -> the Tournament tile -> create "Champ" -> channel 1 -> T ->
+#   the room list -> a row (review) -> Participate -> the room (member) and the participants ->
+#   Ready -> the bot master starts -> the live ranking -> sit, cast, strike, reel: the catch ranks
+#   us, the bots' catches move the ranking -> time up -> the result with the prize in gold -> the
+#   room again.
+#   Part 2, our own room: Exit -> the list -> Create a room -> the create panel (its refusals:
+#   no name, too little ping) -> OK -> the master frame -> Start alone (refused) -> two bots join
+#   and get ready -> kick ourselves (refused) and a bot -> Start -> the ranking, big / small ->
+#   time up -> the result -> Exit -> T closes the list.
+# Window shots: out/shots/l4c_tournament_ui (vs RE/oracle/oracle_tournament_*.png:
+# tests/scenarios/l4c_oracle_check.py).
+
+# ---- launch, Map Select: the Tournament tile, character creation, channel 1
+waitstate 1 10
+waitstate 2 900
+waitmsg CheckInReply 900
+click 511 412                  # Map Select: TournamentMap (tile id 11)
+waitmsg GSLoginReply 120
+waitstate 4 120
+move 1000 760
+wait 2
+click 167 247                  # slot 1: Cory
+move 168 248
+move 1000 760
+wait 2
+click 411 582                  # Create Character -> the name window
+move 412 583
+move 1000 760
+wait 2
+type Champ
+wait 2
+ui click FlCCharCreateFrame/1  # OK
+waitmsg CharCreateNotify 60
+wait 2
+ui click FlCErrMsgBoxOne_Common/2
+ui click FlCCharacterCreateChoice/54   # EXIT -> character select
+wait 2
+ui click FlCCharacterChoice/1
+waitmsg ZoneListReply 60
+wait 10
+ui click FlCZoneSelectFrame/2  # channel 1 = enter
+waitmsg ZoneJoinReply 60
+waitstate 7 120
+waitmsg TMTCreateNotify 120    # the hosted room is announced on entry
+wait 30
+expect world /avatar/map == 10
+expect world /client/gold == 1000
+expect ui FlCTournamentFrame hidden
+
+# ======== Part 1: the hosted room
+# ---- T: the room list (0x2082401 -> TMTListReq)
+key DIK_T tap
+waitmsg TMTListReq 10
+waitmsg TMTListNotify 60
+move 1000 20
+wait 5
+expect ui FlCTournamentFrame visible
+expect world /client/tmt/rooms/0/name == "Let's get fishin'!"
+shot l4c_01_list
+wait 1
+# ---- a row: the review block (TMTReviewReq, 0x2082402)
+click 150 344
+waitmsg TMTReviewReq 10
+waitmsg TMTReviewReply 60
+move 1000 20
+wait 5
+expect ui FlCTournamentRoomInfoFrame visible
+expect world /client/tmt/review/owner == "Marlin"
+shot l4c_02_review
+wait 1
+# ---- Participate (state 0: TMTJoinReq without a password)
+ui click FlCTournamentFrame/1
+waitmsg TMTJoinReq 10
+waitmsg TMTJoinReply 60
+waitmsg TMTUsersNotify 60
+move 1000 20
+wait 10
+expect world /client/tmt/join_status == 1
+expect ui FlCTournamentFrame hidden
+expect ui FlCTournamentRoomInfoFrame hidden
+expect ui FlCTournamentUserFrame visible
+expect ui FlCTournamentJoinUserFrame visible
+expect world /client/tmt/users/3/name == "Champ"
+shot l4c_03_room
+wait 1
+# ---- Ready: everybody is ready, the bot master starts 5 s later (the fee is paid)
+ui click FlCTournamentUserFrame/3
+waitmsg TMTReadyReq 10
+waitmsg TMTReadyNotify 60
+wait 5
+shot l4c_04_ready
+waitmsg TMTStartNotify 900
+waitmsg UpdateGoldNotify 60
+wait 20
+expect world /client/gold == 900
+expect ui FlCTournamentUserFrame hidden
+expect ui FlCTournament_Ranking_Frame visible
+shot l4c_05_ranking
+wait 1
+# ---- fish: turn the camera to the pier (right drag), sit on seat 0, cast, strike, reel
+move 150 300
+wait 1
+button right down
+wait 1
+move 300 300
+wait 1
+move 450 300
+wait 1
+move 600 300
+wait 1
+move 750 300
+wait 1
+move 870 300
+wait 1
+button right up
+wait 5
+chair 0
+waitmsg TakeChairReply 900
+waitmsg FishingReadyNotify 60
+move 512 300
+waitworld 600 /avatar/anim == 7
+wait 2
+click 512 300                  # cast
+waitmsg ThrowCorkReply 30
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap              # strike
+waitmsg StrikeFishReply 60
+circle 512 400 60 600 9000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+waitmsg TMTRankNotify 60       # after the catch's own messages
+wait 10
+expect world /client/tmt/rank_updates > 1   # the bots' catches came first
+expect world /client/tmt/ranks/0/name == "Champ"
+shot l4c_06_ranking_catch
+wait 1
+# ---- time up: the result (0x2082409 + the list 0x2082413), the prize in gold
+waitmsg TMTFinishNotify 9000
+waitmsg UpdateGoldNotify 60
+wait 30
+expect world /client/tmt/finishes == 1
+expect ui FlCTournament_Final_Frame visible
+expect ui FlCTournament_Total_Rank_Frame visible
+expect world /client/tmt/ranks/0/prize == 200
+expect world /client/gold == 1100
+expect world /char/tournaments/played == 1
+shot l4c_07_result
+wait 1
+wait 600                       # the result closes itself after 10 s: the room again
+expect ui FlCTournament_Final_Frame hidden
+expect ui FlCTournamentUserFrame visible
+ui click FlCTournament_Total_Rank_Frame/1
+wait 2
+expect ui FlCTournament_Total_Rank_Frame hidden
+
+# ======== Part 2: our own room
+# ---- Exit: TMTExitReq, the room list again
+ui click FlCTournamentUserFrame/1
+waitmsg TMTExitReq 10
+waitmsg TMTListNotify 60
+wait 5
+expect world /client/tmt/game_mode == 0
+expect ui FlCTournamentFrame visible
+expect ui FlCTournamentUserFrame hidden
+# ---- Create a room: the panel with its defaults
+ui click FlCTournamentFrame/2
+wait 5
+expect ui FlCTournamentMakeFrame visible
+move 1000 20
+wait 2
+shot l4c_08_create
+wait 1
+# a click on the name box empties it and takes the keyboard; OK without a name -> box 0x2E
+ui click FlCTournamentMakeFrame/17
+wait 2
+ui click FlCTournamentMakeFrame/8
+wait 3
+expect ui FlCErrMsgBoxOne_Common visible
+expect world /client/tmt/create_status == -1
+move 1000 20
+wait 2
+shot l4c_09_create_no_name
+wait 1
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+# the name, typed; T while typing is a letter, not the room-list key
+ui click FlCTournamentMakeFrame/17
+wait 2
+type Champ Cup
+wait 2
+expect ui FlCTournamentMakeFrame visible
+# fee 10 -> 100 -> 1000 -> 5000: more than the gold -> box 0x30
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/8
+wait 3
+expect ui FlCErrMsgBoxOne_Common visible
+expect world /client/tmt/create_status == -1
+move 1000 20
+wait 2
+shot l4c_10_create_no_ping
+wait 1
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+# fee 5000 -> 10000 -> 50000 -> 100000 -> 10 -> 100; rule: most fish caught
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/7
+wait 1
+ui click FlCTournamentMakeFrame/6
+wait 2
+move 1000 20
+wait 2
+shot l4c_11_create_filled
+wait 1
+ui click FlCTournamentMakeFrame/8   # OK -> TMTCreateReq
+waitmsg TMTCreateReq 10
+waitmsg TMTCreateReply 60
+wait 5
+expect world /client/tmt/create_status == 1
+expect world /client/tmt/room/name == "Champ Cup"
+expect world /client/tmt/room/mode == 2
+expect world /client/tmt/room/fee == 100
+expect ui FlCTournamentMakeFrame hidden
+expect ui FlCTournamentRoomFrame visible
+expect ui FlCTournamentJoinUserFrame visible
+# ---- Start alone: the client refuses (GAMEIN 0x2D, nothing sent)
+ui click FlCTournamentRoomFrame/21
+wait 5
+expect world /client/tmt/start_status == -1
+move 1000 20
+wait 2
+shot l4c_12_master_alone
+wait 1
+# ---- two bots join and get ready
+waitmsg TMTJoinNotify 900
+waitmsg TMTJoinNotify 900
+waitworld 900 /client/tmt/users/2/ready == 1
+waitworld 900 /client/tmt/users/1/ready == 1
+wait 5
+# ---- kick: ourselves (refused, box 0x31), then the second bot
+click 280 320                  # the participants list, row 1 = Champ
+wait 2
+ui click FlCTournamentRoomFrame/18
+waitmsg TMTPurgeReq 10
+waitmsg TMTPurgeReply 60
+wait 3
+expect world /client/tmt/purge_status == 4
+expect ui FlCErrMsgBoxOne_Common visible
+move 1000 20
+wait 2
+shot l4c_13_kick_master
+wait 1
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+click 280 360                  # row 3 = the second bot
+wait 2
+ui click FlCTournamentRoomFrame/18
+waitmsg TMTPurgeReply 60
+waitmsg TMTExitNotify 60
+wait 5
+expect world /client/tmt/purge_status == 1
+move 1000 20
+wait 2
+shot l4c_14_master_ready
+wait 1
+# ---- Start (the room master): the ranking; the small frame and back
+ui click FlCTournamentRoomFrame/21
+waitmsg TMTStartReq 10
+waitmsg TMTStartReply 60
+waitmsg TMTStartNotify 60
+wait 20
+expect world /client/tmt/start_status == 1
+expect world /client/gold == 1000
+expect ui FlCTournament_Ranking_Frame visible
+shot l4c_15_ranking_mode2
+wait 1
+ui click FlCTournament_Ranking_Frame/25
+wait 5
+expect ui FlCTournament_Ranking_Frame hidden
+expect ui FlCTournament_MyRanking_Frame visible
+move 1000 20
+wait 2
+shot l4c_16_ranking_small
+wait 1
+ui click FlCTournament_MyRanking_Frame/16
+wait 5
+expect ui FlCTournament_Ranking_Frame visible
+# ---- time up: the result, closed by its x: the master frame again
+waitmsg TMTFinishNotify 9000
+wait 30
+expect world /client/tmt/finishes == 2
+expect ui FlCTournament_Final_Frame visible
+shot l4c_17_result_own
+wait 1
+ui click FlCTournament_Final_Frame/1
+wait 3
+expect ui FlCTournament_Final_Frame hidden
+expect ui FlCTournamentRoomFrame visible
+ui click FlCTournament_Total_Rank_Frame/1
+wait 2
+expect world /char/tournaments/played == 2
+# ---- Exit (the master's): the room closes, the list; T closes the list
+ui click FlCTournamentRoomFrame/19
+waitmsg TMTExitReq 10
+waitmsg TMTListNotify 60
+wait 5
+expect ui FlCTournamentFrame visible
+expect ui FlCTournamentRoomFrame hidden
+expect world /client/tmt/game_mode == 0
+move 1000 20
+key DIK_T tap
+wait 5
+expect ui FlCTournamentFrame hidden
+shot l4c_18_closed
+quit

@@ -1,0 +1,7 @@
+# L9: run 3 on the same profile with `--reel keyboard`: the command line overrides options.json's
+# bUsePoll for this run only and does not change the file.
+waitstate 1 10
+expect world /options/bUsePoll == 1
+expect world /options/reel_scheme == 0
+wait 5
+quit

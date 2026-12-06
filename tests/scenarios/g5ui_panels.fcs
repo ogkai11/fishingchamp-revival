@@ -1,0 +1,180 @@
+# G5UI: the inventory, equipment and shop panels on the original GameInUI.mpd / Shop.mpd /
+# ShopBG.mpd / cashShop.mpd screens, entered through the real W2 message flow (no debug `state`),
+# with W3's world answering every request (round trips, not just the sends):
+#   a fish for the keep-net (W4's headless `front fish` actions)
+#   FlCMainPannelBottom inventory button (21) -> shot inventory; tackle tab -> tooltip
+#   moves through the hand: the equipped float into the hand (7,0) <-> (5,11),
+#     into the tackle bag (2,0) <-> (7,0), back on with a right press (2,0) -> (5,11)
+#   ping-shop button (5) -> Shop.mpd + ShopBG -> shot shop
+#   buy box (0x2089200) refused by the level (ItemBuyReply 6 -> box 0x44)
+#   bait with a quantity (box 0x2089300): ItemBuyReq x5 -> gold 1000 - 25
+#   sell all fish (box 0x2089100 text 0x5E) -> keep-net empty
+#   sell a tackle item (box 0x2089100 text 0x11 -> ItemSellReq)
+#   cash-shop button (6) -> the cash-shop frame (stub) -> exit
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 3
+expect ui FlCMainPannelBottom visible
+expect world /client/gold == 1000
+# the "character created" box of state 4 (GAMEIN 8) was closed by the in-game UI's Init, which
+# hides every panel of common.mpd (FL2DUI; HUD lane)
+expect ui FlCErrMsgBoxOne_Common hidden
+# ---- one fish for the keep-net (Sanctuary seat 0, W4)
+front fish sit 0
+wait 2
+front fish ready
+waitmsg FishingReadyNotify 60
+front fish cast 44.5 73.4 2.4
+waitmsg ThrowCorkReply 60
+waitmsg BiteFishNotify 1500
+front fish strike 1
+waitmsg StrikeFishReply 60
+front fish finish 1 100
+waitmsg FightingFinishReply 60
+expect world /char/keepnet/count == 1
+front fish rise
+wait 2
+# ---- inventory (FlCInventory, clothes page) via the HUD button
+ui click FlCMainPannelBottom/21
+wait 2
+expect ui FlCInventory visible
+move 600 100
+wait 2
+shot inventory
+wait 1                 # the shot is taken at the end of this frame
+# tackle page (tab 39): starter kit rod / bait / float / hook on equipment slots 8, 10, 11, 12
+ui click FlCInventory/39
+wait 2
+expect ui FlCInventory_Prepare_Page visible
+# hover the rod (equipment slot 8 = ControlID 25, window at 234,262): the tooltip
+move 353 406
+wait 3
+expect ui FlItemInfo_Balloon visible
+shot inventory_tooltip
+wait 1                 # the shot is taken at the end of this frame
+# the float (equipment slot 11 = ControlID 34) into the hand: press picks, release sends
+ui click FlCInventory_Prepare_Page/34
+waitmsg ItemMoveReq 30
+waitmsg ItemMoveReply 30
+wait 2
+# the hand onto tackle-bag slot 0 (ControlID 3)
+move 500 200
+wait 1
+shot inventory_hand
+wait 1                 # the shot is taken at the end of this frame
+ui click FlCInventory_Prepare_Page/3
+waitmsg ItemMoveReq 30
+waitmsg ItemMoveReply 30
+wait 2
+move 600 100
+wait 2
+shot inventory_tackle
+wait 1                 # the shot is taken at the end of this frame
+# right press on the bag slot: straight back onto equipment slot 11
+ui click FlCInventory_Prepare_Page/3 right
+waitmsg ItemMoveReq 30
+waitmsg ItemMoveReply 30
+wait 2
+ui click FlCInventory_Prepare_Page/1
+wait 1
+# the keep-net with the fish
+ui click FlCMainPannelBottom/22
+wait 2
+expect ui FlCInvenFishNetPannel visible
+shot keepnet
+wait 1                 # the shot is taken at the end of this frame
+ui click FlCInvenFishNetPannel/5
+wait 1
+# ---- NPC shop via the HUD ping-shop button
+ui click FlCMainPannelBottom/5
+wait 3
+expect ui FlCBuyShop_Frame visible
+expect ui FlCShopMenu_Pannel visible
+move 1000 20
+wait 2
+shot shop
+wait 1                 # the shot is taken at the end of this frame
+# Purple 1 (level 10): the buy box sends ItemBuyReq, the world refuses (status 6, box 0x44)
+ui click FlCBuyShop_Frame/0x21
+wait 1
+expect ui FlCBuyShopDirectBuy visible
+shot shop_buy_box
+wait 1                 # the shot is taken at the end of this frame
+ui click FlCBuyShopDirectBuy/2
+waitmsg ItemBuyReq 30
+waitmsg ItemBuyReply 30
+wait 1
+expect ui FlCErrMsgBoxOne_Common visible
+ui click FlCErrMsgBoxOne_Common/2
+expect world /client/gold == 1000
+# Earthworm bait (tackle tab 2, bait category 0x38, first item) x5 with the quantity box
+ui click FlCBuyShop_Frame/2
+ui click FlCBuyShop_Frame/0x38
+wait 1
+ui click FlCBuyShop_Frame/0x21
+wait 1
+expect ui FlCBuyShopDirectBaitFRM visible
+ui click FlCBuyShopDirectBaitFRM/4
+key BACK tap
+type 5
+wait 1
+ui click FlCBuyShopDirectBaitFRM/1
+waitmsg ItemBuyReq 30
+waitmsg ItemBuyReply 30
+waitmsg UpdateGoldNotify 30
+wait 1
+expect world /char/gold == 975
+expect world /client/gold == 975
+# "<item> purchased." (box 0x2089000 text 0xDF) is modal: OK closes it
+expect ui FlCErrMsgBoxOne_Common visible
+ui click FlCErrMsgBoxOne_Common/2
+# ---- sell tab: the fish list first, then sell-all
+ui click FlCShopMenu_Pannel/4
+wait 2
+expect ui FlCSellShop_Frame visible
+shot shop_sell
+wait 1                 # the shot is taken at the end of this frame
+ui click FlCSellShop_Frame/49
+wait 1
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg SellAllFishReq 30
+waitmsg SellAllFishReply 30
+wait 1
+expect world /char/keepnet/count == 0
+expect world /client/gold > 975
+# tackle tab (3), sell the first item (the bought bait)
+ui click FlCSellShop_Frame/3
+wait 2
+shot shop_sell_tackle
+wait 1                 # the shot is taken at the end of this frame
+ui click FlCSellShop_Frame/0x23
+wait 1
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg ItemSellReq 30
+waitmsg ItemSellReply 30
+wait 2
+# ---- leave the shop, open the cash-shop frame (stub) and leave it
+ui click FlCShopMenu_Pannel/5
+wait 3
+expect ui FlCMainPannelBottom visible
+ui click FlCMainPannelBottom/6
+wait 3
+expect ui FlCCashShop_Frame visible
+shot cashshop
+wait 1                 # the shot is taken at the end of this frame
+ui click FlCCashShopMenu/3
+wait 3
+expect ui FlCMainPannelBottom visible
+quit

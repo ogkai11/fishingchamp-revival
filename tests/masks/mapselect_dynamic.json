@@ -1,0 +1,8 @@
+{
+  "comment": "A5 composite vs RE/screen_zone_list_full.png: runtime state the CPU composite does not model. From SH/a5/mapselect_dynamic_mask.json (xyxy converted to x,y,w,h).",
+  "rects": [
+    {"x": 90, "y": 269, "w": 272, "h": 91, "why": "TheSanctuary: selected at runtime (Push image)"},
+    {"x": 664, "y": 464, "w": 272, "h": 91, "why": "BambooForest: mouse hover at runtime (Over image)"},
+    {"x": 332, "y": 23, "w": 346, "h": 25, "why": "Notice board + edit box (FlCServerSysChat), hidden at runtime"}
+  ]
+}

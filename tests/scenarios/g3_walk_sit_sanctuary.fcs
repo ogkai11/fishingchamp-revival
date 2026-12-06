@@ -1,0 +1,58 @@
+# G3 acceptance on The Sanctuary (map 0), world clock fixed at 22:00 (the O1 night captures):
+# enter, walk towards the deck, sit on seat 1 (the seat the O1 night run took, TakeChairReq 01),
+# stand up. Same flow as g3_walk_sit.fcs; at night the street lamps light the ground.
+#   `shot zone_enter` vs oracle_sanctuary_night.png, `shot seated` vs
+#   oracle_sanctuary_seated_night.png, `shot risen` vs oracle_sanctuary_risen_night.png after
+#   turning the camera like the O1 operator did (a right-drag of 296 px = 74 degrees
+#   0.00437 rad per pixel; the yaw was found by matching the picture, docs/main_game.md).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0                  # Map Select: The Sanctuary
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 3
+expect ui FlCErrMsgBoxOne_Common hidden
+wait 5
+expect world /avatar/ready == true
+expect world /avatar/map == 0
+expect fsm 0
+shot zone_enter               # vs RE/oracle/oracle_sanctuary_night.png
+click 600 660                 # the ground in front of the avatar, towards the deck
+waitmsg MoveReq 10
+expect fsm 1
+wait 90
+expect fsm 0
+waitmsg MoveCompleteReq 10
+expect world /avatar/dist_to_click < 0.3
+expect world /player/pos/1 < 81.5
+shot walked
+chair 1
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+expect world /avatar/seat == 1
+expect world /avatar/camera_mode == 1
+expect world /avatar/anim == 6       # CA001: the sit clip (S2 begin)
+wait 150
+expect world /avatar/anim == 7       # PB000: ready to cast (when CA001 stops)
+shot seated                   # vs RE/oracle/oracle_sanctuary_seated_night.png
+key DIK_LCONTROL
+waitmsg RiseChairNotify 30
+wait 2
+expect fsm 0
+expect world /avatar/seated == false
+move 300 300                  # turn the camera like the O1 run (right-drag, cases 6/1/7)
+button right down
+flick 296 0 12
+button right up
+wait 20
+shot risen                    # vs RE/oracle/oracle_sanctuary_risen_night.png
+quit

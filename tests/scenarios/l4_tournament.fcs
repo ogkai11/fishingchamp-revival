@@ -1,0 +1,44 @@
+# L4: a tournament against bots in the real app through the real message flow. The headless
+# `front tmt ...` actions do what the FlCTournament* panels (Tournament.mpd) do until the UI lane
+# draws them. Rules: a copy of data/world_rules.json with 6 s per tournament minute (CMake).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 10
+waitstate 4 60
+front create 2 Champ
+waitmsg CharCreateNotify 60
+front select Champ
+waitstate 7 60
+# The hosted room is announced on entry (TMTCreateNotify -> room list + chat line).
+waitmsg TMTCreateNotify 120
+expect world /client/tmt/rooms/0/name == "Let's get fishin'!"
+expect world /tournament/rooms/0/members/0/name == "Marlin"
+front tmt list
+waitmsg TMTListNotify 60
+front tmt review 1
+waitmsg TMTReviewReply 60
+front tmt join 1
+waitmsg TMTUsersNotify 60
+expect world /client/tmt/join_status == 1
+expect world /client/tmt/game_mode == 1
+expect world /client/tmt/users/3/name == "Champ"
+expect world /client/tmt/room/owner == "Marlin"
+front tmt ready
+waitmsg TMTReadyNotify 60
+# The bot room master starts 5 s after everybody is ready; the fee (100) is paid.
+waitmsg TMTStartNotify 600
+expect world /client/tmt/started == 1
+expect world /client/gold == 900
+expect world /tournament/rooms/0/phase == "playing"
+# 5 tournament minutes = 30 s here; the bots fish meanwhile.
+waitmsg TMTFinishNotify 3000
+expect world /client/tmt/finishes == 1
+expect world /client/tmt/started == 0
+expect world /char/tournaments/played == 1
+expect world /tournament/results/0/lines/3/rank == 4
+front tmt exit
+wait 10
+expect world /client/tmt/game_mode == 0
+shot l4_tournament
+quit

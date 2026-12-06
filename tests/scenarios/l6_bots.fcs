@@ -1,0 +1,30 @@
+# L6: NPC fishers in the real app (run with --bots). The Sanctuary has 5 bots (data/world_rules.json
+# "bots"): 3 arrived during the 90 s prewarm and are fishing when the player enters (AddPCNotify +
+# PCStateNotify), the 4th arrives 30 s later (AddPCNotify live), walks to a chair (MoveNotify,
+# TakeChairNotify, MoveCompleteNotify, FishingReadyNotify) and fishes (ThrowCorkNotify,
+# FightingMotionTrade, BiteFishNotify, StrikeFishTrade, FightingStartTrade, FightingFinishNotify).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitstate 4 60
+front create 2 Watcher
+waitmsg CharCreateNotify 60
+front select Watcher
+waitstate 7 60
+waitmsg AddPCNotify 60
+expect world /client/others_count >= 3
+expect world /bots/stats/spawned == 3
+# 30 s later the 4th bot arrives; after 45 s it has walked to a chair and cast.
+wait 2700
+expect world /bots/stats/spawned >= 4
+expect world /client/others_count >= 4
+waitmsg MoveNotify 60
+waitmsg TakeChairNotify 60
+waitmsg ThrowCorkNotify 60
+waitmsg FightingFinishNotify 3600
+expect world /bots/stats/catches > 0
+expect world /client/other_errors == 0
+expect world /presence/sent/AddPCNotify >= 4
+shot l6_bots
+quit

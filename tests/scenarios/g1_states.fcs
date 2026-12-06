@@ -1,0 +1,18 @@
+# G1 acceptance: FLApp walks the original states 1 -> 2 -> 4 -> 7 -> 8 through the
+# debug command `state <n>` (FLApp::SetState). State 8 posts the quit
+# message, so the app ends by itself with exit code 0.
+waitstate 1 10
+expect state 1
+state 2
+waitstate 2 10
+expect state 2
+shot g1_state2
+state 4
+waitstate 4 10
+expect state 4
+state 7
+waitstate 7 10
+expect state 7
+state 8
+waitstate 8 10
+expect state 8

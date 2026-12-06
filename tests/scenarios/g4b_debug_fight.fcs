@@ -1,0 +1,66 @@
+# G4b extra test: the debug entry into the fight (kept after the join with G4a; g4b_catch.fcs is
+# the real path). `front fish core cast` casts at a point 5 ahead of the avatar (kept over the cast
+# cursor's point until stand-up) and `front fish core hook` makes the strike detector hook the next
+# bite (result 2 -> StrikeFishTrade 1) without the Space gesture. Bite delay 3..10 s.
+#   S5: FightingStartTrade -> S6: tension system on, FlCFightingContol 0x2082134
+#   at (11, 20), FlCFightingCombo 0x2082151, FIGHTING effect 0x0A; `shot fight_hud` vs
+#   oracle_pangaea_fight.png. Mouse scheme 1: circles turn the reel
+#   distance 0 -> FightingFinishReq 1 -> FightingFinishReply 1
+#   keep-net, "... is added to net. You earned N experience points" -> S8 lift clips;
+#   `shot result` vs oracle_pangaea_result.png; a click leaves S8 -> S2 FishingReadyReq.
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+expect world /char/exp == 0
+chair 0
+waitmsg TakeChairReply 600
+waitmsg FishingReadyNotify 60
+expect fsm 2
+wait 150
+expect world /avatar/anim == 7
+front fish core scheme 1
+front fish core hook
+front fish core cast
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 60
+waitmsg BiteFishNotify 1500
+waitmsg StrikeFishTrade 120
+waitmsg StrikeFishReply 60
+waitmsg FightingStartTrade 300
+expect fsm 5
+wait 40
+expect fsm 6
+expect world /avatar/fight/visible == true
+expect world /avatar/fight/panel == true
+expect ui FlCFightingContol visible
+shot fight_hud
+circle 512 400 60 6 120
+shot fight_reeling
+circle 512 400 60 400 6000
+waitmsg FightingFinishReq 6000
+waitmsg FightingFinishReply 60
+waitmsg UpdateExpNotify 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 1
+expect world /char/exp > 0
+expect world /char/gold == 1000
+expect fsm 8
+expect world /avatar/fight/panel == false
+wait 90
+shot result
+click 512 600
+waitmsg FishingReadyReq 60
+expect fsm 2
+wait 30
+shot ready_again
+quit

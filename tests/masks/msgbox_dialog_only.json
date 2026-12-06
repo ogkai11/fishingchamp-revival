@@ -1,0 +1,9 @@
+{
+  "comment": "U1 message box 0x2089000 (text 0x3a) vs RE/step4_fresh.png, compared in the dialog rectangle only (PLAN U1): everything outside the 281x194 box at (372,287) is masked. The box position comes from FLCFrameRoot::ShowAligned(centre) 0x502cb0.",
+  "rects": [
+    {"x": 0, "y": 0, "w": 1024, "h": 287},
+    {"x": 0, "y": 481, "w": 1024, "h": 287},
+    {"x": 0, "y": 287, "w": 372, "h": 194},
+    {"x": 653, "y": 287, "w": 371, "h": 194}
+  ]
+}

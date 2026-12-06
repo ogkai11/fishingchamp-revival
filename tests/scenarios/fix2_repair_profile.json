@@ -1,0 +1,150 @@
+{
+ "account": "local",
+ "cash": {
+  "_note": "offline cash: a free local balance, not real money (docs/cash_shop_rules.md)",
+  "balance": 50000,
+  "unlocked_avatars": []
+ },
+ "characters": [
+  {
+   "aquarium": {
+    "favourites": [],
+    "next_number": 2,
+    "recommended": [],
+    "tanks": [
+     {
+      "created": 1794821028,
+      "fish": [],
+      "key": 257,
+      "name": "Tester",
+      "recommends": 0,
+      "tank_item": 917513,
+      "updated": 1794821036,
+      "water": 0.0004629629629629629,
+      "week": -1,
+      "week_recommends": 0
+     }
+    ]
+   },
+   "char_id": 1,
+   "created": 1794821028,
+   "effects": {
+    "hp_item_ready": 0,
+    "list": []
+   },
+   "equip_capacity": 100,
+   "exp": 0,
+   "exp_progress": 0.0,
+   "fishing": {
+    "best_fish": null,
+    "catalog": [],
+    "catches": 0,
+    "fights_lost": 0,
+    "species": {},
+    "strikes_missed": 0
+   },
+   "focus_power": 100,
+   "focus_rate": 10,
+   "gold": 1000,
+   "grade": 1,
+   "grade_exp": 0,
+   "hp": 100,
+   "hp_max": 100,
+   "inventory": [
+    {
+     "container": 5,
+     "count": 1,
+     "durability": 10,
+     "key": 524545,
+     "param_c": 0,
+     "slot": 8,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 1
+    },
+    {
+     "container": 5,
+     "count": 20,
+     "durability": 0,
+     "key": 655363,
+     "param_c": 0,
+     "slot": 10,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 2
+    },
+    {
+     "container": 5,
+     "count": 1,
+     "durability": 0,
+     "key": 720897,
+     "param_c": 0,
+     "slot": 11,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 3
+    },
+    {
+     "container": 5,
+     "count": 1,
+     "durability": 0,
+     "key": 786433,
+     "param_c": 0,
+     "slot": 12,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 4
+    }
+   ],
+   "keepnet": {
+    "count": 0,
+    "fish": []
+   },
+   "last_map": 0,
+   "level": 1,
+   "luck": 10,
+   "name": "Tester",
+   "quests": [],
+   "second_currency": 0,
+   "slot": 1,
+   "strength": 10,
+   "tournaments": {
+    "best_rank": 0,
+    "fees_paid": 0,
+    "last": {
+     "count": 0,
+     "mode": 0,
+     "participants": 0,
+     "prize": 0,
+     "rank": 0,
+     "room": 0,
+     "score": 0.0,
+     "time": 0
+    },
+    "played": 0,
+    "prize_total": 0,
+    "wins": 0
+   }
+  }
+ ],
+ "last_selected_slot": 1,
+ "next_char_id": 2,
+ "next_item_uid": 5,
+ "version": 1
+}

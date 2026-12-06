@@ -1,0 +1,25 @@
+# G2: deleting a character on the select screen (profile copied from g2_new_profile.fcs).
+#   "Delete character" (FlCCharacter_Main_Menu button 2) -> two-button box text 4 ->
+#   OK -> text 5 -> OK -> CharDeleteReq -> CharDeleteReply 1 ->
+#   "Character deleted." (wipes the slot, no character selected).
+waitstate 2 900
+waitmsg CheckInReply 60
+wait 1
+click 225 314
+waitstate 4 60
+waitmsg ZoneListReply 60
+expect world /client/selected_char == 0
+ui click FlCCharacter_Main_Menu/2
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2       # OK on text 4 -> text 5
+expect ui FlCErrMsgBoxTwo_Common visible
+move 1000 760
+wait 2
+shot delete_confirm
+ui click FlCErrMsgBoxTwo_Common/2       # OK on text 5 -> CharDeleteReq
+waitmsg CharDeleteReply 60
+expect world /client/selected_char == 255
+expect ui FlCErrMsgBoxOne_Common visible
+wait 2
+shot delete_done
+quit

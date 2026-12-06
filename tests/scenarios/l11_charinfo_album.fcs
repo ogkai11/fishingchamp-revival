@@ -1,0 +1,166 @@
+# L11 acceptance: the character info window and the fish album with real inputs only (mouse moves,
+# clicks on screen positions or control centres, keys, mouse circles; no `front` / `state` jumps).
+# Profile tests/scenarios/l11_album_profile.json: "Albumer" (level 7, grade 2, strength 23, luck 17,
+# focus power 140, focus rate 35, equipment capacity 40) with 8 registered album entries (No.1, 3,
+# 5, 6, 10, 12, 16, 19), the same world the oracle run used (oracle\runs\l11_album). Rules
+# tests/data/l11_rules.json: 12:00, a 12 s bite delay. Run with --reel mouse.
+#   Map Select -> channel 1 -> the zone -> walk -> sit -> 2 catches -> STAND UP ->
+#   MENU -> CHARACTER INFO (+ the stat balloon, Close) -> C key on / X off ->
+#   MENU -> CATALOG -> Next, Next, Previous x3 (wraps to 11/11), Next -> hover a registered entry
+#   (Fish Data), an empty one (nothing), move onto another (the panel stays, its text changes) ->
+#   L closes the album (the Fish Data panel stays up, as in the original).
+waitstate 2 900
+waitmsg CheckInReply 900
+wait 2
+click 225 314                  # The Sanctuary
+waitstate 4 120
+waitmsg ZoneListReply 60
+ui click FlCZoneSelectFrame/2  # channel 1
+waitstate 7 120
+waitmsg CatalogListNotify 60
+waitmsg UpdateGoldNotify 60
+wait 30
+expect world /client/name == "Albumer"
+expect world /char/level == 7
+
+# ---- walk, sit, two catches
+click 600 660
+waitmsg MoveReq 10
+waitmsg MoveCompleteReq 300
+wait 2
+chair 1
+waitmsg TakeChairReq 600
+waitmsg FishingReadyNotify 60
+move 512 300
+waitworld 600 /avatar/anim == 7
+wait 2
+click 512 300                  # catch 1
+waitmsg ThrowCorkReply 30
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true
+circle 512 400 60 2400 36000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 1
+wait 90
+shot l11_catch1
+wait 1
+click 512 300
+waitmsg FishingReadyReq 60
+waitworld 600 /avatar/anim == 7
+wait 2
+click 512 300                  # catch 2
+waitmsg ThrowCorkReply 30
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true
+circle 512 400 60 2400 36000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 2
+wait 90
+click 512 300
+waitmsg FishingReadyReq 60
+waitworld 600 /avatar/anim == 7
+ui click FlCMainPannelBottom/4 # STAND UP
+waitmsg RiseChairNotify 30
+wait 30
+
+# ---- MENU -> CHARACTER INFO
+click 48 742                   # MENU
+wait 2
+expect ui FlCGameSystemMenu visible
+shot l11_menu
+wait 1
+ui click FlCGameSystemMenu/5   # CHARACTER INFO
+wait 2
+expect ui FlCGameSystemMenu hidden
+expect ui FlCCharacterInfo_Pannel visible
+move 1000 20
+wait 3
+shot l11_charinfo
+wait 1
+move 261 460                   # the "Equipment Capacity" label (0x30): the stat balloon
+wait 3
+expect ui FlCharInfo_Balloon visible
+shot l11_charinfo_balloon
+wait 1
+move 261 482                   # straight onto "Strength" (0x31): same place, the next text
+wait 3
+shot l11_charinfo_balloon2
+wait 1
+move 1000 20
+wait 2
+expect ui FlCharInfo_Balloon hidden
+ui click FlCCharacterInfo_Pannel/32   # Close
+wait 2
+expect ui FlCCharacterInfo_Pannel hidden
+key DIK_C                      # the C key opens it...
+wait 2
+expect ui FlCCharacterInfo_Pannel visible
+ui click FlCCharacterInfo_Pannel/33   # ... and its X closes it
+wait 2
+expect ui FlCCharacterInfo_Pannel hidden
+
+# ---- MENU -> CATALOG: the album pages
+click 48 742
+wait 2
+ui click FlCGameSystemMenu/6   # CATALOG
+wait 2
+expect ui FLCFishAlbumFrame visible
+move 1000 20
+wait 3
+shot l11_album_p1
+wait 1
+ui click FLCFishAlbumFrame/3   # Next
+move 1000 20
+wait 3
+shot l11_album_p2
+wait 1
+ui click FLCFishAlbumFrame/3
+move 1000 20
+wait 3
+shot l11_album_p3
+wait 1
+ui click FLCFishAlbumFrame/2   # Previous: 2
+wait 2
+ui click FLCFishAlbumFrame/2   # 1
+wait 2
+ui click FLCFishAlbumFrame/2   # wraps to 11
+move 1000 20
+wait 3
+shot l11_album_p11
+wait 1
+ui click FLCFishAlbumFrame/3   # wraps to 1
+move 1000 20
+wait 3
+
+# ---- the entries under the cursor
+move 304 230                   # No.1 (registered): Fish Data under its picture
+wait 3
+expect ui FlCFishMenuPannel visible
+shot l11_album_hover_caught
+wait 1
+move 455 231                   # No.2 (never registered): nothing
+wait 3
+expect ui FlCFishMenuPannel hidden
+shot l11_album_hover_uncaught
+wait 1
+move 304 230
+wait 3
+move 304 393                   # straight onto No.5: the panel stays, Perch's data
+wait 3
+shot l11_album_hover_lower
+wait 1
+key DIK_L                      # the album closes; the Fish Data panel stays (leaves it)
+wait 3
+expect ui FLCFishAlbumFrame hidden
+expect ui FlCFishMenuPannel visible
+shot l11_album_closed
+wait 1
+quit

@@ -1,0 +1,6 @@
+{
+  "comment": "U1 Map Select vs RE/character_select.png: text drawn at runtime. On this screen only the notice board (FlCServerSysChat + its edit box) carries runtime text, and it is hidden in the reference and in our run, so the mask is kept for the plan's command line but covers nothing that differs.",
+  "rects": [
+    {"x": 332, "y": 23, "w": 346, "h": 25, "why": "notice board line (FlCServerSysChat), hidden at runtime"}
+  ]
+}

@@ -1,0 +1,83 @@
+# FIX2 sweep: in-game panels whose buttons had no handler.
+#   The profile (tests/scenarios/fix2_repair_profile.json): "Tester" with the starter kit and the
+#   Basic Rod (080101, max durability 50) worn down to 10. Rules: lui_rules.py's fix2_repair.json
+#   (The Sanctuary spawn beside the repair NPC N003_Durab).
+#   1  the HUD help button (FlCMainPannel 2) -> FishingOn_Help.mpd (FlCFishingOnHelp 0x2082540):
+#      tab 2 (picture frame 1), X (6) -> hidden, popup page released
+#   2  the level / grade guides (FlCGameInMyChaInfo 0x11 / 0x10, LEVEL_GRADE_INFO.mpd): X (1)
+#   3 the album (L): its close button 1
+#   4  the repair NPC -> FlCDurability (0x2083801: rod name, price) -> OK -> RepaireItemReq ->
+#      RepaireItemReply 1 -> durability 50, "Repair complete."; again -> status 2,
+#      "Item does not need repairs."
+waitstate 2 900
+waitmsg CheckInReply 900
+wait 2
+click 225 314                 # The Sanctuary
+waitstate 4 120
+waitmsg ZoneListReply 60
+ui click FlCZoneSelectFrame/2 # channel 1
+waitstate 7 120
+waitmsg UpdateGoldNotify 60
+wait 30
+expect world /client/equipment/8/durability == 10
+
+# ---- 1: FishingOn help
+ui click FlCMainPannel/2
+wait 2
+expect ui FlCFishingOnHelp visible
+ui click FlCFishingOnHelp/2
+wait 2
+move 1000 20
+wait 2
+shot help_tab2
+ui click FlCFishingOnHelp/6   # X: hidden, then the popup page goes (no FlCFishingOnHelp any more)
+wait 3
+ui click FlCMainPannel/2      # opens again (the page was released)
+wait 2
+expect ui FlCFishingOnHelp visible
+ui click FlCFishingOnHelp/6
+wait 3
+
+# ---- 2: level / grade guides
+ui click FlCGameInMyChaInfo/17
+wait 2
+expect ui FlCGradeGuide_Frame visible
+ui click FlCGradeGuide_Frame/1 # X: hidden + LEVEL_GRADE_INFO.mpd released
+wait 3
+ui click FlCGameInMyChaInfo/17 # opens again
+wait 2
+expect ui FlCGradeGuide_Frame visible
+ui click FlCGradeGuide_Frame/1
+wait 3
+
+# ---- 3: the album's close button
+key DIK_L
+wait 2
+expect ui FLCFishAlbumFrame visible
+ui click FLCFishAlbumFrame/1
+wait 2
+expect ui FLCFishAlbumFrame hidden
+
+# ---- 4: repair
+pick repair
+wait 2
+expect ui FlCDurability visible
+move 1000 20
+wait 2
+shot repair_window
+ui click FlCDurability/3      # OK
+waitmsg RepaireItemReply 60
+wait 2
+expect ui FlCDurability hidden
+expect world /client/equipment/8/durability == 50
+expect ui FlCErrMsgBoxOne_Common visible
+shot repair_done
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+pick repair
+wait 2
+ui click FlCDurability/3      # nothing to repair now
+waitmsg RepaireItemReply 60
+wait 2
+expect ui FlCErrMsgBoxOne_Common visible
+quit

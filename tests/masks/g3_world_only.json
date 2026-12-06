@@ -1,0 +1,16 @@
+{
+  "comment": "G3 world view vs the ORIGINAL client in the world (RE/oracle/*.png, O1): everything that is not the 3D world. The HUD panels (phase HUD; until it lands our state-7 UI is G5UI's stand-in), the notice tip line, the guide NPC popup of new players, the name tag over the avatar (avatar name + level emblem, not ported in G3) and the cast cursor sparkle of the seated pose (CastingPt.i3d, G4a) differ by design. Union of both images' overlays.",
+  "rects": [
+    {"x": 0, "y": 0, "w": 262, "h": 96, "why": "player box FlCGameInMyChaInfo + RANK (HUD)"},
+    {"x": 0, "y": 140, "w": 700, "h": 30, "why": "notice tip line FlCSystemChattingPannel (HUD, level <= 10)"},
+    {"x": 830, "y": 140, "w": 194, "h": 172, "why": "minimap + fish head + close box (HUD)"},
+    {"x": 984, "y": 314, "w": 40, "h": 92, "why": "HELP tab"},
+    {"x": 0, "y": 570, "w": 402, "h": 120, "why": "chat window and tab bar (HUD)"},
+    {"x": 0, "y": 688, "w": 1024, "h": 80, "why": "bottom bar FlCMainPannelBottom, clock, STAND UP (HUD)"},
+    {"x": 920, "y": 545, "w": 104, "h": 165, "why": "fish viewer panel shown while seated (TakeChairReply UI 0x2082102)"},
+    {"x": 466, "y": 312, "w": 96, "h": 26, "why": "name tag over the avatar at the entry pose (not ported in G3)"},
+    {"x": 466, "y": 562, "w": 96, "h": 26, "why": "name tag over the seated avatar (not ported in G3)"},
+    {"x": 10, "y": 375, "w": 370, "h": 240, "why": "guide NPC popup for new players (later lane)"},
+    {"x": 490, "y": 235, "w": 40, "h": 50, "why": "cast cursor sparkle CastingPt.i3d while seated (G4a)"}
+  ]
+}

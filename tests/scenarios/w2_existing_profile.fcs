@@ -1,0 +1,15 @@
+# W2: the profile written by w2_session.fcs (copied into this run's profile folder): after the
+# intro and the Map Select click, the character list already holds "Tester", preselected, and
+# the same character enters the world again.
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitstate 4 60
+expect world /chars/0/name == "Tester"
+expect world /client/selected_char == 0
+front select Tester
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+expect world /client/gold == 1000
+expect world /client/hp > 0
+quit

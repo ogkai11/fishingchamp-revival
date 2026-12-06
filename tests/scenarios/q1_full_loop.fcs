@@ -1,0 +1,343 @@
+# Q1 acceptance: the full playthrough from an EMPTY profile with real inputs only (mouse moves,
+# clicks on screen positions or control centres, keys, typed text, mouse circles; no `front`,
+# `state` or other debug jumps). Run with tests/data/q1_rules.json (clock 14:00, bite after 9 s,
+# fast exp curve) and --reel mouse (the fight's mouse-circle reel, A-Q1-01).
+#   launch -> intro -> Map Select (The Sanctuary) -> create Cory "Angler" -> character select ->
+#   channel 1 -> the zone -> walk -> sit on seat 1 -> 3 catches (cast, bite, Space, circles) ->
+#   STAND UP -> Ping Shop -> sell all fish (gold rises by the keep-net values) -> buy Leech bait ->
+#   leave -> EQUIP: the Leech onto the bait slot -> sit -> a 4th catch levels up (LevelUpNotify) ->
+#   Alt+F4 (the state-7 exit prompt, Escape closes it) -> MENU -> GAME EXIT -> OK -> state 8 -> exit 0.
+# A catch pays EXP only (/char/exp rises, /char/gold stays); gold comes with the sale (PLAN
+# addendum 7). Screenshots: out/shots/q1_full_loop (scripts/verify.sh), 20+.
+
+# ---- launch, intro, Map Select
+waitstate 1 10
+wait 30
+shot q01_intro
+waitstate 2 900
+waitmsg CheckInReply 900       # a tile click connects only after CheckInReply
+move 799 509                   # hover Bamboo Forest
+wait 2
+shot q02_mapselect
+wait 1                         # the shot is taken at the end of the frame: no input in it
+click 225 314                  # The Sanctuary -> game connect -> GSLogin -> state 4
+waitmsg GSLoginReply 120
+waitstate 4 120
+expect world /client/selected_char == 255
+# ---- character creation: Cory, name "Angler"
+move 1000 760
+wait 2
+shot q03_charcreate_empty
+wait 1                         # the shot is taken at the end of the frame: no input in it
+click 167 247                  # slot 1: Cory
+move 168 248
+move 1000 760
+wait 2
+click 411 582                  # Create Character -> the name window
+move 412 583
+move 1000 760
+wait 2
+expect ui FlCCharCreateFrame visible
+type Angler
+wait 2
+shot q04_charcreate_name
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCCharCreateFrame/1  # OK -> CharCreateReq (avatar 1)
+waitmsg CharCreateReply 60
+waitmsg CharCreateNotify 60
+expect world /chars/0/name == "Angler"
+expect world /chars/0/slot == 1
+wait 2
+shot q05_charcreate_done
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCErrMsgBoxOne_Common/2
+ui click FlCCharacterCreateChoice/54   # EXIT -> character select
+wait 2
+expect ui FlCCharacterChoice visible
+# ---- character select -> channel 1 -> the zone
+ui click FlCCharacterChoice/1  # slot 1: Angler (ZoneListReq)
+waitmsg ZoneListReply 60
+move 1000 760
+wait 30
+shot q06_charselect
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCZoneSelectFrame/2  # channel 1 = enter
+waitmsg CharSelectReply 60
+waitmsg ZoneJoinReply 60
+waitstate 7 120
+waitmsg UpdateGoldNotify 60
+wait 10
+expect state 7
+expect world /client/name == "Angler"
+expect world /avatar/map == 0
+expect world /char/gold == 1000
+expect world /char/exp == 0
+expect world /char/level == 1
+expect world /char/keepnet/count == 0
+shot q07_zone_enter
+wait 1                         # the shot is taken at the end of the frame: no input in it
+# ---- walk, then sit on seat 1
+click 600 660                  # the ground towards the deck
+waitmsg MoveReq 10
+expect fsm 1
+waitmsg MoveCompleteReq 300
+wait 2
+expect fsm 0
+expect world /avatar/dist_to_click < 0.3
+shot q08_walked
+wait 1                         # the shot is taken at the end of the frame: no input in it
+chair 1
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+expect world /avatar/seat == 1
+move 512 300                   # the cursor over the water
+waitworld 600 /avatar/anim == 7
+wait 2
+shot q09_seated
+wait 1                         # the shot is taken at the end of the frame: no input in it
+
+# ---- catch 1
+click 512 300                  # left button up = cast at the cursor
+waitmsg ThrowCorkReply 30
+expect fsm 3
+waitworld 900 /avatar/cork_landed == true
+waitworld 900 /avatar/anim == 12   # the float clip: the cork mini window opens
+wait 30
+expect world /avatar/fight/cork_frame == true
+expect ui FlCCorkWindowFrame visible
+shot q10_cork_floating
+waitmsg BiteFishNotify 1500
+expect fsm 4
+waitworld 900 /avatar/cork_window == true
+shot q11_bite
+wait 1                         # the shot is taken at the end of the frame: no input in it
+key DIK_SPACE tap              # strike inside the cork's window
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true
+expect fsm 6
+shot q12_fight
+wait 1                         # the shot is taken at the end of the frame: no input in it
+circle 512 400 60 6 120
+shot q13_reeling
+wait 1                         # the shot is taken at the end of the frame: no input in it
+circle 512 400 60 600 9000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+waitmsg UpdateExpNotify 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 1
+expect world /char/exp > 0
+expect world /char/gold == 1000  # a catch pays exp, no gold
+wait 90
+# FIX3: the Fish viewer shows the catch (the catch list, FlCRecentFishPannel)
+expect world /client/catch_list/count == 1
+expect world /hud/fish_viewer/visible == true
+expect world /hud/fish_viewer/cells/0/fish > -1  # the picture of the keep-net fish of entry 0
+expect world /client/catch_list/entries/0/slot == 0
+expect world /avatar/fish_model/loaded == true
+shot q14_catch1_result
+wait 1                         # the shot is taken at the end of the frame: no input in it
+click 512 300                  # leave the lift clips (S8 -> S2)
+waitmsg FishingReadyReq 60
+waitworld 600 /avatar/anim == 7
+wait 2
+
+# ---- catch 2
+click 512 300
+waitmsg ThrowCorkReply 30
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true
+circle 512 400 60 600 9000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+waitmsg UpdateExpNotify 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 2
+expect world /char/gold == 1000
+wait 90
+shot q15_catch2_result
+wait 1                         # the shot is taken at the end of the frame: no input in it
+click 512 300
+waitmsg FishingReadyReq 60
+waitworld 600 /avatar/anim == 7
+wait 2
+
+# ---- catch 3
+click 512 300
+waitmsg ThrowCorkReply 30
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true
+circle 512 400 60 600 9000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+waitmsg UpdateExpNotify 60
+expect world /client/fishing/finish_status == 1
+expect world /char/keepnet/count == 3
+expect world /char/gold == 1000
+expect world /char/level == 1
+wait 90
+shot q16_catch3_result
+wait 1                         # the shot is taken at the end of the frame: no input in it
+click 512 300
+waitmsg FishingReadyReq 60
+waitworld 600 /avatar/anim == 7
+
+# ---- stand up (STAND UP button), the keep-net list
+ui click FlCMainPannelBottom/4
+waitmsg RiseChairReq 30
+waitmsg RiseChairNotify 30
+wait 30
+expect fsm 0
+expect world /avatar/seated == false
+ui click FlCMainPannelBottom/22    # NET: the keep-net list
+wait 2
+expect ui FlCInvenFishNetPannel visible
+move 1000 20
+wait 2
+shot q17_keepnet
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCInvenFishNetPannel/5
+wait 2
+
+# ---- the Ping Shop: sell all fish, buy bait
+ui click FlCMainPannelBottom/5
+wait 3
+expect ui FlCShopMenu_Pannel visible
+ui click FlCShopMenu_Pannel/4      # SELL tab: the fish list
+wait 2
+expect ui FlCSellShop_Frame visible
+move 1000 20
+wait 2
+shot q18_shop_sell
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCSellShop_Frame/49      # SELL ALL FISH
+wait 1
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg SellAllFishReq 30
+waitmsg SellAllFishReply 30
+waitmsg UpdateGoldNotify 30
+wait 2
+expect world /char/keepnet/count == 0
+expect world /client/catch_list/count == 0   # FIX3: SellAllFishReply 1
+expect world /char/gold == 2679
+expect world /client/gold == 2679
+shot q19_sold
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCShopMenu_Pannel/3      # BUY tab
+wait 2
+ui click FlCBuyShop_Frame/2        # tackle
+ui click FlCBuyShop_Frame/0x38     # bait
+wait 2
+move 1000 20
+wait 2
+shot q20_shop_bait
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCBuyShop_Frame/0x22     # the second bait of the list (Leech)
+wait 1
+expect ui FlCBuyShopDirectBaitFRM visible
+ui click FlCBuyShopDirectBaitFRM/4 # the quantity box
+key BACK tap
+type 10
+wait 1
+shot q21_buy_box
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCBuyShopDirectBaitFRM/1 # BUY
+waitmsg ItemBuyReq 30
+waitmsg ItemBuyReply 30
+waitmsg UpdateGoldNotify 30
+wait 1
+expect world /char/gold == 2629
+expect ui FlCErrMsgBoxOne_Common visible
+ui click FlCErrMsgBoxOne_Common/2
+ui click FlCShopMenu_Pannel/5      # leave the shop
+wait 3
+expect ui FlCMainPannelBottom visible
+
+# ---- EQUIP: the tackle page, the new bait onto the bait slot (right press = wear)
+ui click FlCMainPannelBottom/21
+wait 2
+ui click FlCInventory/39           # tackle page
+wait 2
+expect ui FlCInventory_Prepare_Page visible
+move 600 100
+wait 2
+shot q22_inventory_tackle
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCInventory_Prepare_Page/3 right
+waitmsg ItemMoveReq 30
+waitmsg ItemMoveReply 30
+wait 2
+expect world /client/equipment/10/key == 655364
+move 600 100
+wait 2
+shot q23_bait_equipped
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCInventory_Prepare_Page/1   # close
+wait 2
+
+# ---- sit again and fish with the new bait: the level-up catch
+chair 1
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+move 512 300
+waitworld 600 /avatar/anim == 7
+wait 2
+click 512 300
+waitmsg ThrowCorkReply 30
+waitworld 900 /avatar/cork_landed == true
+waitworld 900 /avatar/anim == 12
+wait 30
+shot q24_cast_new_bait
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitworld 120 /avatar/fight/visible == true
+circle 512 400 60 600 9000 until FightingFinishReply
+waitmsg FightingFinishReply 60
+waitmsg LevelUpNotify 60
+expect world /client/fishing/finish_status == 1
+expect world /char/level == 2
+expect world /client/level == 2
+wait 20
+shot q25_levelup
+wait 70
+shot q26_levelup_result
+wait 1                         # the shot is taken at the end of the frame: no input in it
+click 512 300
+waitmsg FishingReadyReq 60
+wait 30
+
+# ---- exit: Alt+F4 (FLApp's F4 branch, state 7: the system menu 0x2089902), Escape closes it;
+#      then MENU -> GAME EXIT -> "Do you wish to end Fishing Champ?" -> OK -> state 8 -> exit 0
+key DIK_LMENU down
+wait 1                         # Alt must be in the polled keyboard state before F4 arrives
+key DIK_F4 tap
+key DIK_LMENU up
+wait 2
+expect ui FlCGameSystemMenu visible
+shot q27_altf4_menu
+wait 1                         # the shot is taken at the end of the frame: no input in it
+key DIK_ESCAPE
+wait 2
+expect ui FlCGameSystemMenu hidden
+ui click FlCMainPannelBottom/23
+wait 2
+expect ui FlCGameSystemMenu visible
+shot q28_menu
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCGameSystemMenu/15
+wait 2
+expect ui FlCErrMsgBoxTwo_Common visible
+shot q29_quit_box
+wait 1                         # the shot is taken at the end of the frame: no input in it
+ui click FlCErrMsgBoxTwo_Common/2
+expect state 8

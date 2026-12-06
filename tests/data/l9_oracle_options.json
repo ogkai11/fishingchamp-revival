@@ -1,0 +1,8 @@
+{
+  "StreamVolum": -10000,
+  "EffectVolum": -10000,
+  "MapOption": 1,
+  "bUsePoll": 0,
+  "FishingPoll": [1, 2],
+  "bMotor": 1
+}

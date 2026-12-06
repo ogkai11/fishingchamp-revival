@@ -1,0 +1,25 @@
+# S1 acceptance: BGM per screen and map, and SFX by id, through FLSoundMgr (run with --no-audio:
+# the null device plays nothing but every play is logged with the file name of the ported tables).
+#   state 2 (Map Select)      sound state 1 -> "PLAY BGM FLBG01.WAV (loop)"
+#   state 7 on Bamboo Forest  sound state 2, map 6 -> streams FLBG13 / FLBG09; FLBG09 starts on the
+#                             first update -> "PLAY BGM FLBG09.WAV (loop)"
+#   sound sfx 6 the level-up sound (LevelUp handler) -> "PLAY SFX SFX07.WAV (sfx 6)"
+#   sound effect 1 the UI click sound (GameEffect02, on event 0x10000)
+# Forest has a level gate (Level 100 +); the test passes a rules file with the gate off.
+waitmsg CheckInReply 900
+waitstate 2 60
+expect state 2
+front slot 6
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+expect world /client/map_index == 6
+wait 3
+sound sfx 6
+sound effect 1
+wait 2
+quit

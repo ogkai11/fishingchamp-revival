@@ -1,0 +1,235 @@
+{
+ "account": "local",
+ "cash": {
+  "_note": "offline cash: a free local balance, not real money (docs/cash_shop_rules.md)",
+  "balance": 50000,
+  "unlocked_avatars": []
+ },
+ "characters": [
+  {
+   "aquarium": {
+    "favourites": [],
+    "next_number": 1,
+    "recommended": [],
+    "tanks": []
+   },
+   "char_id": 1,
+   "created": 1794821028,
+   "effects": {
+    "hp_item_ready": 0,
+    "list": []
+   },
+   "equip_capacity": 40,
+   "exp": 300,
+   "exp_progress": 0.0,
+   "fishing": {
+    "best_fish": null,
+    "catalog": [
+     {
+      "fish_id": 0,
+      "length_cm": 88.42,
+      "time": 1793093028,
+      "map": 3
+     },
+     {
+      "fish_id": 2,
+      "length_cm": 64.1,
+      "time": 1793525028,
+      "map": 3
+     },
+     {
+      "fish_id": 4,
+      "length_cm": 27.55,
+      "time": 1793784228,
+      "map": 2
+     },
+     {
+      "fish_id": 5,
+      "length_cm": 31.08,
+      "time": 1794043428,
+      "map": 0
+     },
+     {
+      "fish_id": 9,
+      "length_cm": 18.73,
+      "time": 1794216228,
+      "map": 2
+     },
+     {
+      "fish_id": 11,
+      "length_cm": 22.36,
+      "time": 1794389028,
+      "map": 1
+     },
+     {
+      "fish_id": 15,
+      "length_cm": 12.9,
+      "time": 1794561828,
+      "map": 0
+     },
+     {
+      "fish_id": 18,
+      "length_cm": 45.67,
+      "time": 1794648228,
+      "map": 1
+     }
+    ],
+    "catches": 8,
+    "fights_lost": 0,
+    "species": {
+     "0": {
+      "first_caught": 1793093028,
+      "count": 1,
+      "best_length_cm": 88.42,
+      "best_time": 1793093028
+     },
+     "2": {
+      "first_caught": 1793525028,
+      "count": 1,
+      "best_length_cm": 64.1,
+      "best_time": 1793525028
+     },
+     "4": {
+      "first_caught": 1793784228,
+      "count": 1,
+      "best_length_cm": 27.55,
+      "best_time": 1793784228
+     },
+     "5": {
+      "first_caught": 1794043428,
+      "count": 1,
+      "best_length_cm": 31.08,
+      "best_time": 1794043428
+     },
+     "9": {
+      "first_caught": 1794216228,
+      "count": 1,
+      "best_length_cm": 18.73,
+      "best_time": 1794216228
+     },
+     "11": {
+      "first_caught": 1794389028,
+      "count": 1,
+      "best_length_cm": 22.36,
+      "best_time": 1794389028
+     },
+     "15": {
+      "first_caught": 1794561828,
+      "count": 1,
+      "best_length_cm": 12.9,
+      "best_time": 1794561828
+     },
+     "18": {
+      "first_caught": 1794648228,
+      "count": 1,
+      "best_length_cm": 45.67,
+      "best_time": 1794648228
+     }
+    },
+    "strikes_missed": 0
+   },
+   "focus_power": 140,
+   "focus_rate": 35,
+   "gold": 1000,
+   "grade": 2,
+   "grade_exp": 0,
+   "hp": 86,
+   "hp_max": 100,
+   "inventory": [
+    {
+     "container": 5,
+     "count": 1,
+     "durability": 50,
+     "key": 524545,
+     "param_c": 0,
+     "slot": 8,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 1
+    },
+    {
+     "container": 5,
+     "count": 20,
+     "durability": 0,
+     "key": 655363,
+     "param_c": 0,
+     "slot": 10,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 2
+    },
+    {
+     "container": 5,
+     "count": 1,
+     "durability": 0,
+     "key": 720897,
+     "param_c": 0,
+     "slot": 11,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 3
+    },
+    {
+     "container": 5,
+     "count": 1,
+     "durability": 0,
+     "key": 786433,
+     "param_c": 0,
+     "slot": 12,
+     "stats": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "uid": 4
+    }
+   ],
+   "keepnet": {
+    "count": 0,
+    "fish": []
+   },
+   "last_map": 0,
+   "level": 7,
+   "luck": 17,
+   "name": "Albumer",
+   "quests": [],
+   "second_currency": 0,
+   "slot": 1,
+   "strength": 23,
+   "tournaments": {
+    "best_rank": 0,
+    "fees_paid": 0,
+    "last": {
+     "count": 0,
+     "mode": 0,
+     "participants": 0,
+     "prize": 0,
+     "rank": 0,
+     "room": 0,
+     "score": 0.0,
+     "time": 0
+    },
+    "played": 0,
+    "prize_total": 0,
+    "wins": 0
+   }
+  }
+ ],
+ "last_selected_slot": 1,
+ "next_char_id": 2,
+ "next_item_uid": 10,
+ "version": 1
+}

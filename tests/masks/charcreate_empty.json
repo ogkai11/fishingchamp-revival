@@ -1,0 +1,6 @@
+{
+  "comment": "U1 character creation (empty) vs RE/flow_start.png: the NVIDIA 'Press Alt+Z' overlay of the capture machine and its drop shadow (not part of the game). The notice text 'Select Character' is NOT masked: it is drawn by the GDI text renderer and matches.",
+  "rects": [
+    {"x": 850, "y": 40, "w": 174, "h": 80, "why": "NVIDIA overlay toast + shadow (top right)"}
+  ]
+}

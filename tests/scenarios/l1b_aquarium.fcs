@@ -1,0 +1,24 @@
+# L1b: the real app enters the aquarium (state 5) on the world service. The profile written by
+# g2_new_profile.fcs ("Tester" in slot 1) is copied into this run's profile folder. Character
+# select -> "Aquarium" (FlCCharacter_Main_Menu button 6, case 6: return state 5, then
+# CharSelectReq) -> CharSelectReply 1 (state 5, no ZoneJoinReq) -> AquaListNotify
+# selects list entry 0 -> AquaSelectReply + the aquarium pushes + AquaStatusReply.
+# The aquarium screens themselves (AquaMain.mpd ...) belong to the aquarium UI phase.
+waitstate 2 900
+waitmsg CheckInReply 60
+wait 1
+click 225 314                 # The Sanctuary (checked in: connects at once)
+waitstate 4 60
+waitmsg ZoneListReply 60
+expect world /chars/0/name == "Tester"
+ui click FlCCharacter_Main_Menu/6      # Aquarium
+waitmsg CharSelectReply 60
+waitstate 5 60
+waitmsg AquaListNotify 60
+waitmsg AquaSelectReply 60
+waitmsg AquaStatusReply 60
+expect world /session/in_zone == false
+expect world /aquarium/count == 1
+expect world /aquarium/selected == 257
+expect world /aquarium/tanks/0/tank_item == 917513
+quit

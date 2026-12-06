@@ -1,0 +1,6 @@
+{
+  "comment": "G2 character creation vs the original client's screenshots RE/flow_start.png, RE/delayed_mychar.png and RE/empty_mychar_create_state.png: the NVIDIA 'Press Alt+Z' overlay of the capture machine with its whole drop shadow (not part of the game). Wider than charcreate_empty.json because the toast's shadow in delayed_mychar/empty_mychar_create_state reaches x=832 and y=128.",
+  "rects": [
+    {"x": 830, "y": 30, "w": 194, "h": 100, "why": "NVIDIA overlay toast + shadow (top right)"}
+  ]
+}

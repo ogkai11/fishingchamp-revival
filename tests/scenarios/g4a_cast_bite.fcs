@@ -1,0 +1,94 @@
+# G4a acceptance on Pangaea (map 4), clock 12:00, bite delay pinned to 12 s (tests/CMakeLists.txt
+# writes test_out/g4a/rules_12h.json): sit on seat 0 (O1 run 5), aim, cast, cork floating, bite,
+# strike with Space inside the cork's strike window, and the strike reply entering the fight (S6).
+# The aim and cast reproduce O1 run 5 frames2.log #38 (ThrowCorkReq 77.81, 90.58, style 2), so
+# tests/scenarios/g4a_msg_check.py compares our frames.log with that sequence byte for byte.
+#
+#   S2: FishingReadyReq; CA001 -> PB000 ready, cast cursor CastingPt.i3d
+#   aim: +87 px * 0.00305 = 0.265 rad (cursor 8 ahead)
+#   left button up: ThrowCorkReq(cursor x, z, [2] = 2.4)
+#   ThrowCorkReply -> S3: PC002 + FightingMotionTrade 9, turn to the cork
+#     CKWAVE; landing frame 190 -> PB001 float (0xC)
+#   BiteFishNotify -> S4: PA002 (0xE), PA003 (0xF) + Cork_ABC clips
+#   Space inside the window -> StrikeFishTrade 1 -> PA006, StrikeFishReply
+#   S5 hook clip + FightingStartTrade -> S6 (G4b's fight)
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4                  # Map Select: Pangaea
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 3
+expect ui FlCErrMsgBoxOne_Common hidden   # hid state 4's "Character created." box
+wait 5
+expect world /avatar/ready == true
+expect world /avatar/map == 4
+expect fsm 0
+expect world /avatar/camera_mode == 0
+click 640 440                 # the ground right of / below the avatar
+waitmsg MoveReq 10
+expect fsm 1
+expect world /avatar/moves == 1
+wait 120
+expect fsm 0
+expect world /avatar/sub == 0
+waitmsg MoveCompleteReq 10
+expect world /avatar/dist_to_click < 0.3
+expect world /player/pos/0 > 86.5
+expect world /player/pos/1 > 98.5
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+move 500 300                  # park the cursor over the water before the ready clip starts
+wait 150
+expect world /avatar/anim == 7
+expect world /avatar/line_mode == 0
+expect world /avatar/cursor_visible == true
+expect world /avatar/line_visible == true
+expect world /avatar/cork_row == 1
+shot seated                   # vs oracle_pangaea_seated.png (cursor, line rod -> cork -> bait)
+wait 2                        # the shot is taken at the end of the next command's frame
+move 587 300                  # aim right by 87 px
+wait 2
+expect world /avatar/aim > 0.26
+expect world /avatar/aim < 0.27
+shot aimed
+click 587 300                 # left button up = cast
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+waitmsg UsedItemNotify 30
+waitmsg FightingMotionTrade 30
+expect fsm 3
+wait 20
+expect world /avatar/cursor_visible == false
+expect world /avatar/line_mode == 1
+shot casting
+waitworld 900 /avatar/cork_landed == true
+waitworld 900 /avatar/anim == 12
+expect world /avatar/wave/done == true   # the CKWAVE splash played when the bait hit the water
+wait 30
+expect world /avatar/cork_visible == true
+shot cork_floating            # vs oracle_pangaea_cast.png (cork floating; see g4a_cast_left)
+waitmsg BiteFishNotify 1500
+expect fsm 4
+waitworld 600 /avatar/anim == 15
+expect world /avatar/line_mode == 2
+shot bite                     # vs oracle_pangaea_bite.png (frames2's cast: same aim, same fish)
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishTrade 60
+waitmsg StrikeFishReply 60
+waitmsg FightingStartTrade 120
+wait 40
+expect fsm 6                  # the fight entered (G4b's tension HUD)
+shot fight_start
+quit

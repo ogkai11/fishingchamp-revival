@@ -1,0 +1,110 @@
+# G4c acceptance: the hooked fish swims during the fight (FLFish hooked state).
+# Pangaea seat 0, 12:00, bite at 12 s, the pool pinned to fish 89 (frames2.log's 221 cm catch) at
+# >= 90 % of its maximum size (test_out/g4c/rules_fish89.json): size rank 10, so every pull level
+# roll (10 or 8) changes the level, starts the FIGHTPTC burst and the FGTWAVE rings
+# sways up to 2.1 x 1.6 units around the cast point; the
+# line end (modes 3/4) follows the fish. The cork mini window frame is dragged first (G4c).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+expect world /char/exp == 0
+expect world /char/keepnet/count == 0
+chair 0
+waitmsg TakeChairReq 600
+waitmsg TakeChairReply 60
+waitmsg FishingReadyReq 60
+waitmsg FishingReadyNotify 60
+expect fsm 2
+front fish core scheme 1
+move 500 300                  # park the cursor over the water before the ready clip starts
+wait 150
+expect world /avatar/anim == 7
+expect world /avatar/cursor_visible == true
+expect world /avatar/fight/cork_frame == false
+wait 2
+move 587 300                  # aim right by 87 px (frames2.log's cast)
+wait 2
+click 587 300                 # left button up = cast
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+expect fsm 3
+wait 2
+expect world /avatar/fight/minimap_closes > 0
+waitworld 900 /avatar/cork_landed == true
+waitworld 900 /avatar/anim == 12
+wait 30
+expect world /avatar/fight/cork_frame == true
+expect world /avatar/fight/cork_cue == 1
+expect world /avatar/fight/cork_hint == true
+expect world /avatar/cork_view/visible == true
+expect world /avatar/cork_view/drawn == true
+expect world /avatar/cork_view/sprite == true
+expect ui FlCCorkWindowFrame visible
+shot cork_window              # the cork mini window vs oracle_pangaea_cast.png
+move 776 120
+wait 1
+button left down
+wait 1
+move 676 160
+wait 1
+move 576 200
+wait 1
+expect world /avatar/fight/cork_dragging == true
+expect world /avatar/cork_view/viewport/0 == 738
+button left up
+wait 2
+expect world /avatar/fight/cork_dragging == false
+expect world /avatar/fight/cork_frame_pos/0 == 536
+expect world /avatar/fight/cork_frame_pos/1 == 192
+expect world /avatar/cork_view/viewport/0 == 538
+expect world /avatar/cork_view/viewport/1 == 202
+expect fsm 3
+shot cork_window_dragged
+waitmsg BiteFishNotify 1500
+expect fsm 4
+waitworld 600 /avatar/anim == 15
+expect world /avatar/line_mode == 2
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap             # the real strike inside the window
+waitmsg StrikeFishTrade 60
+waitmsg StrikeFishReply 60
+expect world /avatar/fight/cork_frame == false
+expect world /avatar/cork_view/visible == false
+waitmsg FightingStartTrade 120
+expect fsm 5
+waitworld 600 /avatar/fight/visible == true   # the size-3 hook clip 0x18 is longer
+expect fsm 6
+expect world /avatar/line_mode == 4
+expect world /avatar/fish_pos/1 < -0.39
+expect world /avatar/fight/visible == true
+expect world /avatar/fight/panel == true
+expect world /avatar/fight/fish_state == 1
+expect ui FlCFightingContol visible
+
+expect world /avatar/swim/active == true
+waitworld 180 /avatar/swim/rolls >= 1   # the first alarm (1.0 s): level roll, burst
+expect world /avatar/swim/bursts == 1
+expect world /avatar/swim/burst == true
+expect world /avatar/swim/level >= 8
+wait 30
+expect world /avatar/swim/rings > 0
+expect world /avatar/swim/particles > 0
+expect world /avatar/fx/fight/external_particles > 0   # X1 draws the burst
+expect world /avatar/swim/line_at_fish == true
+shot swim_1
+waitworld 600 /avatar/swim/offset > 1.0
+expect world /avatar/swim/line_at_fish == true
+shot swim_2
+wait 90
+shot swim_3
+quit

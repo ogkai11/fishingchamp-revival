@@ -1,0 +1,182 @@
+# LUI: the L5 windows round-tripping through the world (offline free cash, docs/cash_shop_rules.md),
+# with tests/scenarios/lui_rules.py's lui_cash.json (clock 12:00):
+#   the create screen: Kinyo's slot (button 3) -> Create -> CashRefreshGameClientReq -> the Kinyo
+#   frame (FlCCharKinyoFrame: cash, price 7,700, rest) -> a name -> OK -> CashItemBuyGameClientReq
+#   -> the character is created (the faithful default: locked until bought, A-G2-01 / A-L5-06);
+#   in the zone the HUD's Cash Shop button -> cashShop.mpd (FlCCashShopMenu / FlCCashShop_Frame,
+#   KINYOCASHSHOP.FOB): the consumables tab, ExpPower (7 days) / Renamer / Lucky Box through the buy
+#   dialog (FlCCashShopItemBuy) and the 0xDE box (CashItemBuyReq); the charge button is
+#   the Kinyo frame's (offline: +10,000 free cash), the buy dialog's is disabled in the shipped
+#   client; the consumables page: ExpPower used (ItemUseReq -> the special
+#   icon + the GAMEIN 0xF8 line), the Lucky Box opened (LuckyBoxUsedStart/Finish, FLCLuckyBoxFrame
+#   gauge), the Renamer (FlCChangeNameFrame: check, apply -> CharChangeNameReq).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+wait 30
+expect ui FlCCharacterCreateChoice visible
+# ---- Kinyo (slot 3) is locked: Create opens the unlock purchase
+ui click FlCCharacterCreateChoice/3
+move 1000 760
+wait 10
+shot create_kinyo
+wait 1
+ui click FlCCharacterCreateChoice/25
+waitmsg CashRefreshGameClientReq 30
+waitmsg CashRefreshGameClientReply 60
+wait 3
+expect ui FlCCharKinyoFrame visible
+expect world /lui/cash/cash == 50000
+type Kinyo1
+wait 2
+shot kinyo_frame
+wait 1
+# the frame's charge button (8): offline, CashChargeInfoReq adds 10,000 free cash; the frame is
+# shown again (clears the name)
+ui click FlCCharKinyoFrame/8
+waitmsg CashChargeInfoReply 60
+waitmsg CashRefreshGameClientReply 60
+wait 3
+expect world /lui/cash/cash == 60000
+type Kinyo1
+wait 2
+shot cash_charged
+wait 1
+ui click FlCCharKinyoFrame/6
+waitmsg CashItemBuyGameClientReq 30
+waitmsg CashItemBuyGameClientReply 60
+waitmsg CharCreateNotify 60
+wait 3
+expect world /lui/cash/kinyo_status == 1
+expect world /cash/balance == 52300
+expect ui FlCCharKinyoFrame hidden
+shot kinyo_created
+wait 1
+front select Kinyo1
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 30
+expect world /client/selected_char == 2
+# ---- the cash shop (HUD button 6): CashRefreshReq
+ui click FlCMainPannelBottom/6
+waitmsg CashRefreshReq 30
+waitmsg CashRefreshReply 60
+wait 3
+expect ui FlCCashShop_Frame visible
+expect ui FlCCashShopMenu visible
+shot cash_shop
+wait 1
+# the consumables tab (4): rows Beef Jerky, Energy Bar, Bag Lunch, Scan, ExpPower, PingPower,
+# Shoestring, Renamer | Lucky Box
+ui click FlCCashShop_Frame/4
+wait 3
+expect world /lui/cash/cash == 52300
+shot cash_consumables
+wait 1
+# ExpPower (row 4): the buy radio 0x35 -> the buy dialog -> Buy -> "Would you like to purchase" OK
+ui click FlCCashShop_Frame/53
+wait 3
+expect ui FlCCashShopItemBuy visible
+shot cash_buy_dialog
+wait 1
+ui click FlCCashShopItemBuy/8
+wait 2
+expect ui FlCErrMsgBoxTwo_Common visible
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg CashItemBuyReq 30
+waitmsg CashItemBuyReply 60
+wait 3
+expect world /lui/cash/buy_status == 1
+expect world /lui/cash/cash == 51800
+expect world /lui/bags/4/keys/0 == "110014"
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+# Renamer (row 7, radio 0x38)
+ui click FlCCashShop_Frame/56
+wait 3
+ui click FlCCashShopItemBuy/8
+wait 2
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg CashItemBuyReply 60
+wait 3
+expect world /lui/cash/cash == 50300
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+# Lucky Box: the next page (0x22), row 8 = position 0 (radio 0x31)
+ui click FlCCashShop_Frame/34
+wait 2
+ui click FlCCashShop_Frame/49
+wait 3
+ui click FlCCashShopItemBuy/8
+wait 2
+ui click FlCErrMsgBoxTwo_Common/2
+waitmsg CashItemBuyReply 60
+wait 3
+expect world /lui/cash/cash == 49300
+expect world /lui/bags/4/n == 3
+ui click FlCErrMsgBoxOne_Common/2
+wait 2
+# the dialog's charge button (0x10) is disabled: a click sends nothing
+ui click FlCCashShopItemBuy/16
+wait 10
+expect world /lui/cash/cash == 49300
+ui click FlCCashShopItemBuy/9
+ui click FlCCashShopMenu/3
+wait 5
+expect ui FlCMainPannelBottom visible
+# ---- the consumables page (U): ExpPower (slot 0, ControlID 3) used with a right press
+key DIK_U
+wait 3
+expect ui FlCInventory_Consumable_Page visible
+ui click FlCInventory_Consumable_Page/3 right
+waitmsg ItemUseReq 30
+waitmsg ItemUseReply 60
+waitmsg UsedItemNotify 60
+wait 3
+expect world /lui/cash/use_kind == 5
+expect world /lui/cash/special/0 == true
+expect world /lui/bags/4/n == 2
+shot item_used
+wait 1
+# ---- the Lucky Box (slot 2, ControlID 5): LuckyBoxUsedStartReq -> the gauge -> LuckyBoxUsedFinishReq
+ui click FlCInventory_Consumable_Page/5 right
+waitmsg LuckyBoxUsedStartReq 30
+waitmsg LuckyBoxUsedStartReply 60
+wait 60
+expect ui FLCLuckyBoxFrame visible
+shot lucky_box
+wait 1
+waitmsg LuckyBoxUsedFinishReq 900
+waitmsg LuckyBoxUsedFinishReply 60
+wait 5
+expect ui FLCLuckyBoxFrame hidden
+shot lucky_prize
+wait 1
+# ---- the Renamer (slot 1, ControlID 4): the rename window, check, apply
+expect ui FlCInventory_Consumable_Page visible
+ui click FlCInventory_Consumable_Page/4 right
+wait 3
+expect ui FlCChangeNameFrame visible
+type Renamed1
+wait 2
+ui click FlCChangeNameFrame/4
+waitmsg CharNameCheckReq 30
+waitmsg CharNameCheckReply 60
+wait 3
+expect world /lui/cash/name_check == 1
+shot rename_checked
+wait 1
+ui click FlCChangeNameFrame/6
+waitmsg CharChangeNameReq 30
+waitmsg CharChangeNameReply 60
+wait 3
+expect world /lui/cash/rename_status == 1
+expect world /client/name == "Renamed1"
+expect ui FlCChangeNameFrame hidden
+shot renamed
+wait 1
+quit

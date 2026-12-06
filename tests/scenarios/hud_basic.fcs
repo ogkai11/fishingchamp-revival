@@ -1,0 +1,134 @@
+# HUD: the in-game HUD of state 7 (FLGameInControl, GameInUI.mpd) reached through the real W2
+# message flow (headless front end for the screens G2 builds), over the plain clear colour
+# (G3 puts the 3D zone underneath). Run with tests/data rules that pin the clock to 14:00.
+#   1. state 7 -> `shot hud` (compared with fc_dump's GameInUI composite in static regions)
+#   2. Enter opens typing, `type hello`, Enter sends ChatReq; the world echoes ChatNotify and the
+#      line "Tester : hello" appears in the chat window (`shot chat_echo`)
+#   3. a filtered word: the line goes out replaced by a FILTERINGMESSAGE line
+#   4. H held: hot-key help (HOTKEY.mpd, FlCHotKey_Frame) shown, released: gone
+#   5. Escape: the state-7 exit prompt (0x2089902), Escape again closes it; Tab closes the minimap
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 0
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+expect state 7
+waitmsg UpdateGoldNotify 60
+wait 3
+expect world /hud/active == true
+expect ui FlCMainPannelBottom visible
+expect ui FlCGameInMyChaInfo visible
+expect ui FlCGameInTime visible
+expect ui FlCGameInMiniMap visible
+expect ui FlCChattingList6Pannel visible
+expect ui FlCChattingEditPannel visible
+expect ui FlCChattingList9Pannel hidden
+expect world /hud/minimap_open == true
+expect world /hud/filter_loaded == true
+move 1000 600
+wait 2
+shot hud
+wait 1                 # the shot is taken at the end of the frame: no input in it
+# ---- chat: Enter = typing on, text, Enter = send (ChatReq -> echo ChatNotify)
+key RETURN
+wait 2
+expect world /hud/typing == true
+type hello
+wait 2
+shot chat_typing
+wait 1                 # the shot is taken at the end of the frame: no input in it
+key RETURN
+waitmsg ChatNotify 60
+wait 3
+expect world /hud/chat/last == "Tester : hello"
+expect world /hud/chat/count == 1
+expect world /hud/typing == true
+shot chat_echo
+wait 1                 # the shot is taken at the end of the frame: no input in it
+# ---- the word filter (ABUSE.TXT): the line is replaced before it is sent
+type fuck you
+key RETURN
+waitmsg ChatNotify 60
+wait 3
+expect world /hud/chat/count == 2
+expect world /hud/chat/last != "Tester : fuck you"
+# an empty Enter closes the typing mode
+key RETURN
+wait 2
+expect world /hud/typing == false
+# ---- hot-key help while H is held (IsDown(H) -> popup 2, released -> released)
+key H down
+wait 3
+expect ui FlCHotKey_Frame visible
+expect world /hud/popup == 2
+shot hotkey_help
+wait 1                 # the shot is taken at the end of the frame: no input in it
+key H up
+wait 3
+expect world /hud/popup == 0
+# ---- Escape: the popup flag swallows the first one, then the exit prompt; Escape again closes it
+key ESCAPE
+wait 2
+key ESCAPE
+wait 2
+expect ui FlCGameSystemMenu visible
+shot exit_prompt
+wait 1                 # the shot is taken at the end of the frame: no input in it
+key ESCAPE
+wait 2
+expect ui FlCGameSystemMenu hidden
+# ---- Tab closes the minimap (FLMiniMap hidden), Tab opens it again
+key TAB
+wait 2
+expect world /hud/minimap_open == false
+expect ui FlCGameInMiniMap hidden
+key TAB
+wait 2
+expect world /hud/minimap_open == true
+# ---- the minimap's X button closes it the same way
+ui click FlCGameInMiniMap/1
+wait 2
+expect world /hud/minimap_open == false
+ui click FlCMainPannel/1
+wait 2
+expect world /hud/minimap_open == true
+# ---- chat window size: the "big" button cycles 6 -> 9 -> 13 rows
+ui click FlCMainPannelBottom/3
+wait 2
+expect world /hud/chat/size == 1
+expect ui FlCChattingList9Pannel visible
+expect ui FlCChattingList6Pannel hidden
+ui click FlCMainPannelBottom/3
+wait 2
+expect world /hud/chat/size == 2
+expect ui FlCChattingList13Pannel visible
+shot chat_big
+wait 1
+ui click FlCMainPannelBottom/3
+wait 2
+ui click FlCMainPannelBottom/3
+wait 2
+expect world /hud/chat/size == 0
+# ---- a notice tip appears in the system line every 10 s below level 11
+wait 640
+expect world /hud/system/0 != ""
+shot notice_tip
+wait 1
+# ---- MENU (bottom id 0x17) -> exit prompt -> GAME EXIT (15) -> "Do you wish to end ...?" -> OK
+ui click FlCMainPannelBottom/23
+wait 2
+expect ui FlCGameSystemMenu visible
+ui click FlCGameSystemMenu/15
+wait 2
+expect ui FlCGameSystemMenu hidden
+expect ui FlCErrMsgBoxTwo_Common visible
+shot quit_box
+wait 1
+ui click FlCErrMsgBoxTwo_Common/2
+expect state 8

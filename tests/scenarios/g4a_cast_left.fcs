@@ -1,0 +1,50 @@
+# G4a: the cast of O1 run 5 frames.log #41 (ThrowCorkReq 84.07, 87.90, style 1 = PC001 +
+# FightingMotionTrade 8): aim clamped left at -0.61, cork floating left of the seat as in
+# oracle_pangaea_cast.png. Same setup as g4a_cast_bite (Pangaea seat 0, 12:00, bite at 12 s).
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4                  # Map Select: Pangaea
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 3
+expect ui FlCErrMsgBoxOne_Common hidden   # hid state 4's "Character created." box
+wait 5
+expect world /avatar/ready == true
+expect world /avatar/map == 4
+expect fsm 0
+expect world /avatar/camera_mode == 0
+click 640 440                 # the ground right of / below the avatar
+waitmsg MoveReq 10
+expect fsm 1
+expect world /avatar/moves == 1
+wait 120
+expect fsm 0
+expect world /avatar/sub == 0
+waitmsg MoveCompleteReq 10
+expect world /avatar/dist_to_click < 0.3
+expect world /player/pos/0 > 86.5
+expect world /player/pos/1 > 98.5
+chair 0
+waitmsg TakeChairReq 600
+waitmsg FishingReadyNotify 60
+move 500 300
+wait 150
+expect world /avatar/anim == 7
+move 300 300                  # 200 px left: clamps at -0.61
+wait 2
+expect world /avatar/aim < -0.609
+click 300 300
+waitmsg ThrowCorkReq 30
+waitmsg ThrowCorkReply 30
+waitmsg FightingMotionTrade 30
+waitworld 900 /avatar/anim == 12
+wait 30
+shot cork_floating            # vs oracle_pangaea_cast.png
+quit

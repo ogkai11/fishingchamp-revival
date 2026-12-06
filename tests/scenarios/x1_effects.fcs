@@ -1,0 +1,136 @@
+# X1 acceptance on Pangaea (map 4), clock 12:00, bite delay 12 s (the G4a rules): every effect of the
+# zone, triggered by its real event where a scenario can reach it and by `front fx ...` otherwise,
+# with a screenshot each (docs/effects.md). tests/scenarios/x1_effects_check.py checks the shots
+# (each effect changes the pixels where it should) and compares the views with the original
+# client's captures.
+#
+#   shadow FLShadowTexture -> terrain stage 1 (always on)
+#   trace FLRodTrace during the cast clip (.ref window)
+#   fight FLFish (G4c): the FIGHTPTC burst drawn by X1 + G4c's rings
+#   levelup: B0021 / B0021_01 over the avatar
+#   rank/buffs rows 0 (1st), 6+7 (last), 19 (cook power), 40 (exp item)
+#   cooker FLCookerPtc at the cooker within 15 units
+#   snow FLSnow (weather 4)
+#   night lamp moths, lamp light on the avatar (stage 1), glows (R3)
+waitstate 1 10
+waitmsg CheckInReply 900
+waitstate 2 60
+front slot 4                  # Map Select: Pangaea
+waitmsg ChannelListReply 60
+waitstate 4 60
+front create 1 Tester
+waitmsg CharCreateNotify 60
+front select Tester
+waitmsg ZoneJoinReply 60
+waitstate 7 60
+waitmsg UpdateGoldNotify 60
+wait 8
+expect world /avatar/ready == true
+expect world /avatar/map == 4
+expect world /avatar/fx/shadow/on == true
+expect world /avatar/fx/shadow/renders > 0
+expect world /avatar/fx/shadow/grey == 150      # at 12:00
+shot shadow                   # vs oracle_pangaea_enter.png (same spawn, clock, camera yaw 0)
+wait 1                        # the shot is taken at the end of the next command's frame
+front fx shadow off
+wait 1
+shot shadow_off
+wait 1                        # the shot is taken at the end of the next command's frame
+front fx shadow on
+# ---- the EFFECT.FOB world sprites over the standing avatar
+front fx levelup me           # LevelUpNotify -> rows 8 and 9 on my object
+wait 18
+expect world /avatar/fx/sprites/started >= 2
+shot levelup
+wait 150
+front fx tmt 0 me             # TMTRankNotify: 1st (B0001)
+wait 30
+shot rank_first
+wait 90
+front fx tmt 6 me             # last place (B0006 + B0006_01)
+front fx tmt 7 me
+wait 30
+shot rank_last
+wait 90
+front fx motion 19 me         # row 0x13: cooking / item power buff (COOK_PP_001)
+wait 40
+shot cook_buff
+wait 90
+front fx motion 40 me         # ItemUseReply kind 5: exp bonus (P_EXP_01)
+wait 40
+shot item_buff
+wait 90
+# ---- the cooker smoke
+front fx cooker
+wait 90
+expect world /avatar/fx/cooker/draws > 0
+shot cooker
+wait 1                        # the shot is taken at the end of the next command's frame
+front fx cookerfx off         # debug: the same view without the smoke (x1_effects_check.py)
+wait 1
+shot cooker_off
+wait 1
+front fx cookerfx on
+# ---- snow (weather 4)
+front fx weather 4 1          # WeatherNotify kind 3
+wait 300
+expect world /avatar/fx/snow/live > 100
+shot snow
+wait 1                        # the shot is taken at the end of the next command's frame
+front fx weather 4 0
+# ---- night: lamps, moths, lamp light on the avatar
+front fx goto 88.5 100.5
+front fx time 22 0
+wait 60
+expect world /avatar/fx/lamps/lightmap == 4
+expect world /avatar/fx/lamps/moths > 0
+expect world /avatar/fx/lamps/lit_avatars > 0
+expect world /avatar/fx/shadow/grey == 223     # at 22:00: (22-18)/6*20 + 210
+shot night
+wait 1                        # the shot is taken at the end of the next command's frame
+# ---- the fishing part on seat 0, from the spawn point again
+front fx goto 85.16 97.99
+front fx time 12 0
+wait 10
+# ---- sit, cast: the rod trail
+click 640 440
+waitmsg MoveReq 10
+wait 120
+waitmsg MoveCompleteReq 10
+chair 0
+waitmsg TakeChairReq 600
+waitmsg FishingReadyNotify 120
+expect fsm 2
+move 500 300
+wait 150
+expect world /avatar/fx/trace/enabled == true
+move 587 300
+wait 2
+click 587 300                 # cast
+waitmsg ThrowCorkReply 30
+waitworld 300 /avatar/fx/trace/live >= 14
+shot trace
+waitworld 900 /avatar/cork_landed == true
+wait 40
+expect world /avatar/fx/trace/updates > 0
+# ---- the bite, the strike, the fight: FLFish (G4c) starts the burst by itself, X1 draws it
+waitmsg BiteFishNotify 1500
+waitworld 900 /avatar/cork_window == true
+key DIK_SPACE tap
+waitmsg StrikeFishReply 60
+waitmsg FightingStartTrade 120
+waitworld 120 /avatar/fsm == 6
+waitworld 1500 /avatar/swim/burst == true          # G4c's FLFish starts the burst
+wait 2
+expect world /avatar/fx/fight/source == "g4c"
+expect world /avatar/fx/fight/external_particles > 0  # X1 draws it
+wait 50
+expect world /avatar/swim/rings > 0              # G4c's FGTWAVE rings
+shot fight                    # vs oracle_pangaea_fight_reeling.png (sparks at the fish)
+wait 1                        # the shot is taken at the end of the next command's frame
+front fx fight 12 4           # a forced record (FIGHTPTC012, its own texture)
+wait 40
+shot fight_forced
+wait 1                        # the shot is taken at the end of the next command's frame
+front fx dump
+quit
